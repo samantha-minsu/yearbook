@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Keep It — Yearbook",
+    "slug": "keep-it-yearbook",
+    "scheme": "keepit",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sam.keepityearbook"
+    },
+    "android": { "edgeToEdgeEnabled": true },
+    "plugins": [
+      "expo-document-picker",
+      ["expo-image-picker", {
+        "photosPermission": "Choose photos and videos to keep in your yearbook.",
+        "cameraPermission": "Take photos and videos to add to your yearbook.",
+        "microphonePermission": "Record audio with videos you add to your yearbook."
+      }]
+    ]
+  }
+}
