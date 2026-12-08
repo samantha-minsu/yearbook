@@ -83,6 +83,7 @@ export default function App() {
   const [html, setHtml] = useState<string | null>(null);
   const [loadError, setLoadError] = useState('');
   const [sharing, setSharing] = useState(false);
+  const [webViewKey, setWebViewKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -132,6 +133,7 @@ export default function App() {
       <StatusBar barStyle="dark-content" />
       {source ? (
         <WebView
+          key={webViewKey}
           source={source}
           originWhitelist={['https://*', 'http://*', 'about:blank']}
           javaScriptEnabled
@@ -139,6 +141,8 @@ export default function App() {
           sharedCookiesEnabled
           injectedJavaScriptBeforeContentLoaded={nativeDownloads}
           onMessage={handleMessage}
+          onContentProcessDidTerminate={() => setWebViewKey((k) => k + 1)}
+          onRenderProcessGone={() => setWebViewKey((k) => k + 1)}
           style={styles.webview}
           automaticallyAdjustContentInsets={false}
           contentInsetAdjustmentBehavior="never"
