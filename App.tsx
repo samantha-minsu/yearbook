@@ -1,4 +1,3 @@
-import { Asset } from 'expo-asset';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -6,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 
-const prototypeHtml = require('./outputs/Remember This Year.html');
+const prototypeHtml: string = require('./outputs/Remember This Year.html');
 const prototypeBaseUrl = 'https://keep-it-yearbook.local/';
 const nativeArchiveKey = 'yir2';
 const nativeMigrationKey = 'keep-it-native-migration-v1';
@@ -93,11 +92,7 @@ export default function App() {
     let active = true;
     (async () => {
       try {
-        const asset = Asset.fromModule(prototypeHtml);
-        await asset.downloadAsync();
-        const uri = asset.localUri ?? asset.uri;
-        const source = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.UTF8 });
-        const compatibleSource = await migrateNativeArchiveIntoPrototype(source);
+        const compatibleSource = await migrateNativeArchiveIntoPrototype(prototypeHtml);
         if (active) setHtml(compatibleSource);
       } catch {
         if (active) setLoadError('The Yearbook prototype could not be opened. Close and reopen the app to try again.');
