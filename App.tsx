@@ -69,8 +69,12 @@ async function migrateNativeArchiveIntoPrototype(source: string) {
     const entry = parsed.entries.find((item) => item.p === `local:${id}`);
     const name = typeof entry?.pName === 'string' ? entry.pName : id;
     const mime = typeof entry?.pMime === 'string' ? entry.pMime : mimeFromName(name);
-    const base64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
-    files[id] = `data:${mime};base64,${base64}`;
+    try {
+      const base64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
+      files[id] = `data:${mime};base64,${base64}`;
+    } catch {
+      // Skip missing or unreadable local files so migration does not block app startup.
+    }
   }
 
   const data = { entries: parsed.entries, boards: parsed.boards ?? [], refl: parsed.refl ?? {} };
