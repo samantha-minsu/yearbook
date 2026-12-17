@@ -145,6 +145,8 @@ export default function App() {
           style={styles.webview}
           automaticallyAdjustContentInsets={false}
           contentInsetAdjustmentBehavior="never"
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
           setSupportMultipleWindows={false}
         />
       ) : (
