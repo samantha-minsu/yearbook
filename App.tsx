@@ -107,11 +107,11 @@ export default function App() {
     try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
     if (message.type === 'haptic') {
       if (message.kind === 'month') {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
       } else if (message.kind === 'fine') {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {});
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid).catch(() => {});
       } else {
-        Haptics.selectionAsync().catch(() => {});
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       }
       return;
     }
