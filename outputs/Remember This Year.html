@@ -21,8 +21,9 @@
     main{position:relative;z-index:1;max-width:720px;height:100%;overflow:hidden;display:flex;flex-direction:column;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 0}
     .brandmark{width:28px;height:28px;color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none}.brandmark svg{width:26px;height:26px;display:block}.bar{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
     button,select{font:inherit;color:inherit;background:none;cursor:pointer}
-    .ch{border:1px solid var(--line);border-radius:var(--radius-pill);padding:6px 12px;color:var(--ink);background:var(--surface);font-size:12px;transition:background .15s,border-color .15s}
-    .ch.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+    .ch{border:0;border-radius:var(--radius-pill);padding:6px 13px;color:var(--ink);background:rgba(0,0,0,.055);background:color-mix(in srgb,var(--ink) 5.5%,transparent);font-size:12px;font-weight:500;transition:background .15s,transform .12s}
+    .ch:active{transform:scale(.97)}
+    .ch.on{background:var(--ink);color:var(--surface)}
     .chs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}
     .f{width:100%;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:10px 12px;margin-bottom:10px;outline:none}
     select.f{font-size:14px}
@@ -30,18 +31,19 @@
     .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px}
     .hero{min-height:calc(100dvh - 330px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
     .hero h1{font-weight:300;font-size:28px;margin:0;letter-spacing:-.01em}
-    #v-add{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}#v-add .hero{min-height:0;margin:0 0 18px}
+    #v-add{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}#v-add .hero{min-height:0;margin:0 0 18px;gap:6px}
+    #gd{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:500}
     #v-browse{flex:1;min-height:0;display:flex;flex-direction:column;overflow:visible}
     #v-browse #res{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
     #v-you{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;flex-direction:column;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}#v-you::-webkit-scrollbar{display:none}
     #you-home{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
     .dock{position:static;width:100%;padding:0;z-index:3}.dock>div{width:100%;max-width:720px;margin:0 auto}
     .prev{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;background:var(--bg)}
-    .comp{border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px 16px 12px;background:var(--surface);box-shadow:var(--shadow-card)}
-    .comp textarea{width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;resize:none;outline:none;min-height:48px;max-height:200px;padding:0}
-    .crow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
-    .pl{border:1px solid var(--line);border-radius:var(--radius-pill);padding:5px 11px;color:var(--ink);font-size:12px;background:var(--bg)}
-    .crow input[type=date],.crow select{border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--bg);color:var(--ink);font:inherit;font-size:12px;padding:5px 10px;max-width:130px}
+    .comp{border:1px solid rgba(0,0,0,.05);border-radius:var(--radius-lg);padding:15px 16px 13px;background:var(--surface);box-shadow:var(--shadow-card)}
+    .comp textarea{width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;line-height:1.45;resize:none;outline:none;min-height:46px;max-height:200px;padding:0}
+    .crow{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+    .pl{border:0;border-radius:var(--radius-pill);padding:6px 11px;color:var(--ink);font-size:12px;font-weight:500;background:rgba(0,0,0,.055);background:color-mix(in srgb,var(--ink) 5.5%,transparent)}
+    .crow input[type=date],.crow select{border:0;border-radius:var(--radius-pill);background:rgba(0,0,0,.055);background:color-mix(in srgb,var(--ink) 5.5%,transparent);color:var(--ink);font:inherit;font-size:12px;font-weight:500;padding:6px 10px;max-width:130px}
     #go{margin-left:auto;width:34px;height:34px;border-radius:var(--radius-full);border:0;background:var(--ink);color:var(--bg);font-size:17px}
     .nav{position:fixed;left:16px;right:16px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;max-width:520px;margin:0 auto;display:flex;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:var(--radius-pill);padding:5px 8px;box-shadow:var(--shadow-nav);z-index:24}
     .tab{flex:1;min-height:48px;border:0;padding:5px 0 3px;color:var(--mute);font-size:10px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
@@ -90,7 +92,7 @@
 .yb-stage img.yb-scroll-img{height:100%;width:auto;max-width:none;display:block}
 .yb-empty{width:100%;text-align:center;padding:20px;color:var(--mute);font-size:13px}.yb-art{position:absolute;inset:0;overflow:hidden;background:linear-gradient(122deg,rgba(193,201,207,.6),rgba(249,249,247,.62) 35%,rgba(211,218,222,.7) 68%,rgba(248,247,244,.64))}.yb-year{position:absolute;left:3.2%;top:4.8%;z-index:4;font-size:clamp(8px,1.3cqw,19px);letter-spacing:.12em;color:rgba(25,30,32,.64)}.yb-block{position:absolute;display:flex;flex-direction:column;overflow:hidden;background:rgba(250,250,248,.72);border:1px solid rgba(255,255,255,.84);box-shadow:var(--shadow-card);padding:.55%;color:#1e2122;transform-origin:center}.yb-block.cutout{border:0;background:transparent;box-shadow:none;overflow:visible}.yb-block .yb-photo{display:block;width:100%;height:64%;min-height:0;object-fit:cover;background:rgba(160,168,172,.4)}.yb-block.cutout .yb-photo{height:100%;clip-path:ellipse(48% 48% at 50% 50%);filter:drop-shadow(0 4px 9px rgba(25,30,34,.18))}.yb-copy{min-height:0;overflow:hidden;padding:3% 2% 1%;display:flex;flex-direction:column;justify-content:center}.yb-copy b{font-size:clamp(9px,1.05cqw,17px);font-weight:500;line-height:1.18}.yb-copy p{font-size:clamp(7px,.78cqw,12px);line-height:1.3;color:rgba(28,32,34,.7);margin:.35em 0 0}.yb-copy .yb-hand{font-family:var(--font-hand);font-size:clamp(9px,1.25cqw,20px);line-height:1.1;color:rgba(31,37,40,.78);margin-top:.4em}.yb-block.cutout .yb-copy{position:absolute;bottom:-13%;left:8%;width:85%;text-align:center;background:rgba(248,248,246,.72);padding:4%;backdrop-filter:blur(5px)}.yb-block.text-only{justify-content:center;padding:1.2%;background:rgba(250,250,248,.56);border-color:rgba(255,255,255,.7)}.yb-block.text-only .yb-copy{padding:4%}.yb-block.text-only .yb-copy b{font-size:clamp(10px,1.45cqw,23px)}.yb-block.text-only .yb-copy p{font-size:clamp(8px,.95cqw,15px)}.yb-block.text-only .yb-copy .yb-hand{font-size:clamp(11px,1.65cqw,27px)}.yb-status{min-height:24px;margin:9px 0;color:var(--mute);font-size:12px}.yb-actions{display:flex;gap:8px;align-items:center;margin:8px 0}.yb-gen-busy .yb-art{animation:yb-breathe 1.2s ease-in-out infinite alternate}@keyframes yb-breathe{to{filter:brightness(1.04)}}.bulk-draft{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;max-height:42dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}.bulk-item{display:grid;grid-template-columns:90px minmax(0,1fr);gap:9px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}.bulk-item img{width:90px;height:82px;object-fit:cover;background:var(--hi)}.bulk-preview{position:relative;width:90px;height:82px;display:flex;align-items:flex-start;justify-content:flex-start;background:var(--hi);color:var(--mute);font-size:11px;text-align:left;padding:6px;overflow:hidden}.bulk-x{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:var(--radius-full);border:0;background:rgba(0,0,0,.62);color:#fff;font-size:14px;line-height:20px;padding:0;z-index:1}.bulk-x:disabled{opacity:.4}.bulk-preview img{width:100%;height:100%;object-fit:cover}.bulk-fields{display:grid;gap:5px;min-width:0}.bulk-fields input,.bulk-fields textarea{width:100%;border:0;border-bottom:1px solid var(--line);padding:4px 2px;background:none;color:var(--ink);font:inherit;font-size:12px;outline:none}.bulk-fields textarea{resize:vertical;min-height:35px}.bulk-status{font-size:11px;color:var(--mute);margin-top:8px}
 .browse-top{position:relative;flex:0 0 auto;z-index:25;display:flex;flex-direction:column;align-items:center;margin-top:-42px;padding:0 0 18px;pointer-events:none}
-.browse-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:var(--radius-pill);background:rgba(255,255,255,.78);background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.05);font-size:13px;font-weight:400;cursor:pointer;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.browse-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:var(--radius-pill);background:rgba(255,255,255,.78);background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--ink);border:0;box-shadow:0 2px 12px rgba(0,0,0,.06);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
 .browse-pill:active{transform:scale(.97)}
 .browse-pill .caret{font-size:9px;color:var(--mute);transition:transform .2s ease}
 .browse-pill[aria-expanded="true"] .caret{transform:rotate(180deg)}
@@ -125,8 +127,7 @@
 .ruler-track{position:absolute;left:0;top:0;height:34px;display:flex;align-items:flex-end;will-change:transform}
 .ruler-tick{position:relative;width:13px;flex:0 0 13px;display:flex;justify-content:center;align-items:flex-end;height:34px}
 .ruler-tick .tick-bar{width:1px;height:10px;background:var(--ink);opacity:.22;transform-origin:bottom center;will-change:transform,opacity;border-radius:1px}
-.ruler-tick.major .tick-bar{opacity:.34}
-.ruler-tick .tick-dot{position:absolute;top:5px;left:50%;width:4px;height:4px;border-radius:999px;background:var(--ink);opacity:.48;transform:translateX(-50%);pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+.ruler-tick.major .tick-bar{height:13px;opacity:.45}
 .ruler-needle{position:absolute;left:50%;bottom:0;width:1.5px;height:21px;border-radius:2px;background:var(--ink);opacity:.85;transform:translateX(-50%);pointer-events:none;z-index:2;transition:height .15s ease,opacity .15s ease}
 .month-ruler.scrubbing .ruler-needle{height:25px;opacity:1}
 #sh>div{border-radius:22px;max-width:348px;width:calc(100% - 32px);padding:18px;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.18);position:relative}
@@ -136,12 +137,12 @@
 .ed-media-preview{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .ed-media-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .ed-pills{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.ed-date-pill{position:relative;display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.22);background:var(--surface);font-size:12.5px;color:var(--ink);cursor:pointer}
+.ed-date-pill{position:relative;display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;border:0;background:rgba(0,0,0,.055);background:color-mix(in srgb,var(--ink) 5.5%,transparent);font-size:12px;font-weight:500;color:var(--ink);cursor:pointer}
 .ed-date-pill input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.ed-board-pill{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid rgba(0,0,0,.22);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:400;cursor:pointer}
+.ed-board-pill{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:0;background:rgba(0,0,0,.055);background:color-mix(in srgb,var(--ink) 5.5%,transparent);color:var(--ink);font-size:12px;font-weight:500;cursor:pointer}
 .ed-board-pill select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.ed-box{width:100%;box-sizing:border-box;border:1px solid rgba(0,0,0,.22);border-radius:12px;padding:10px 12px;font-size:13.5px;font-family:inherit;color:var(--ink);background:var(--surface);margin-bottom:10px;outline:none}
-.ed-rate-box{border:1px solid rgba(0,0,0,.22);border-radius:14px;background:var(--bg);padding:10px 12px 12px;text-align:center;margin-bottom:12px}
+.ed-box{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink);background:var(--surface);margin-bottom:10px;outline:none}
+.ed-rate-box{border:0;border-radius:14px;background:var(--bg);padding:10px 12px 12px;text-align:center;margin-bottom:12px}
 .ed-rate-box .ed-rate-label{font-size:12px;color:#222;margin-bottom:6px}
 .ed-stars{display:flex;justify-content:center;gap:8px}
 .ed-star{background:none;border:0;padding:0;font-size:28px;line-height:1;cursor:pointer;color:#d6d6d6;transition:transform .12s ease,color .12s ease}
@@ -153,11 +154,11 @@
 <div class="bar"><a class="brandmark" href="#" aria-label="Yearbook home" title="Yearbook"><svg viewBox="0 0 32 32" role="img" aria-label="Four collected marks"><circle cx="9" cy="9" r="3.4" fill="currentColor"/><circle cx="23" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="9" cy="23" r="3.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="23" cy="23" r="3.4" fill="currentColor"/></svg></a></div>
 
 <section id="v-add">
- <div class="hero"><h1>Add to your yearbook</h1><div class="sub" id="gd"></div><div class="sub" id="msg"></div></div>
+ <div class="hero"><div id="gd"></div><h1>Add to your yearbook</h1><div class="sub" id="msg"></div></div>
  <div class="dock"><div>
   <div class="prev" id="pv" hidden></div>
   <div class="comp">
-   <textarea id="in" rows="1" placeholder="Save a film, show, book, link, or thought… Add ★★★★★ to rate it"></textarea>
+   <textarea id="in" rows="1" placeholder="Write a thought, paste a link, or rate something…"></textarea>
    <div id="photo-draft" class="photo-draft" hidden><div class="pd-head"><span class="sub">Attachment preview</span><button class="ch" id="photo-cancel" type="button">Remove</button></div><div class="pd-body"><img id="photo-preview" alt="Image preview" hidden><video id="video-preview" controls playsinline preload="metadata" hidden></video><div id="file-preview" class="pd-file" hidden><b>▤</b><span id="file-preview-name"></span></div><div class="pd-fields"><input id="photo-title" maxlength="100" placeholder="Add a title (optional)"><textarea id="photo-caption" maxlength="1200" placeholder="Add a caption or note…"></textarea></div></div><div class="pd-status" id="photo-status">Ready when you are. Add details, then send.</div></div><div id="bulk-draft" class="bulk-draft" hidden></div>
    <div class="crow">
     <button class="pl" id="ph" title="Add photos, videos, or files">+ Media</button>
@@ -193,7 +194,7 @@
   </div>
  </div>
 </section>
-<section id="v-you" hidden><div id="you-home"><div class="lab">You</div><h1 class="you-title">Your space</h1><div class="you-row"><div><b>Your yearbook</b><div class="sub">Turn the things you saved into a wide, shareable keepsake.</div></div><button class="ch" id="yearbook-open">Make a yearbook</button></div><div class="you-row"><div><b>Background</b><div class="sub">Choose a color or photo for your archive.</div></div><button class="ch" id="appearance-open" aria-label="Customize background">Customize</button></div><div class="you-row"><div><b>Your handwriting</b><div class="sub">Write the alphabet to make a personal font for headings.</div></div><button class="ch" id="lettering-open">Create font</button></div><div class="lab">Your archive</div><div class="you-row"><div><b>Backup</b><div class="sub">Move your archive and locally stored media to another device.</div></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><button class="ch" id="backup">Export archive</button><button class="ch" id="restore-backup">Import archive</button><input id="backup-file" type="file" accept="application/json,.json" hidden></div></div><div class="sub" id="backup-msg" aria-live="polite"></div><div class="you-row"><div><b>Storage</b><div class="sub">Storage and sync details are still being decided.</div></div></div></div><div id="yearbook-view" class="yearbook-panel" hidden><div class="r"><button class="ch" id="yearbook-back">← Your space</button><span class="lab" style="margin:0">TIMELINE EXPORT</span></div><h1 class="you-title" id="yearbook-heading" style="margin:14px 0 6px">Your yearbook</h1><div class="sub">Export your timeline as a long horizontal image.</div><div class="yb-tools"><label class="sub">Year <select id="yearbook-year"></select></label><label class="sub">Board <select id="yearbook-board"></select></label><button class="ch on" id="yearbook-generate" type="button">Create timeline</button></div><div class="yb-stage" id="yearbook-stage"><div class="yb-empty" id="yearbook-empty">Your timeline panorama will appear here.</div></div><div class="yb-status" id="yearbook-status" aria-live="polite"></div><div class="yb-actions"><button class="ch" id="yearbook-download" type="button" hidden>Save or share image</button></div></div></section>
+<section id="v-you" hidden><div id="you-home"><h1 class="you-title" style="margin-top:4px">Your space</h1><div class="you-row"><div><b>Your yearbook</b><div class="sub">Turn the things you saved into a wide, shareable keepsake.</div></div><button class="ch" id="yearbook-open">Make a yearbook</button></div><div class="you-row"><div><b>Background</b><div class="sub">Choose a color or photo for your archive.</div></div><button class="ch" id="appearance-open" aria-label="Customize background">Customize</button></div><div class="you-row"><div><b>Your handwriting</b><div class="sub">Write the alphabet to make a personal font for headings.</div></div><button class="ch" id="lettering-open">Create font</button></div><div class="lab">Your archive</div><div class="you-row"><div><b>Backup</b><div class="sub">Move your archive and locally stored media to another device.</div></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><button class="ch" id="backup">Export archive</button><button class="ch" id="restore-backup">Import archive</button><input id="backup-file" type="file" accept="application/json,.json" hidden></div></div><div class="sub" id="backup-msg" aria-live="polite"></div><div class="you-row"><div><b>Storage</b><div class="sub">Storage and sync details are still being decided.</div></div></div></div><div id="yearbook-view" class="yearbook-panel" hidden><div class="r"><button class="ch" id="yearbook-back">← Your space</button><span class="lab" style="margin:0">TIMELINE EXPORT</span></div><h1 class="you-title" id="yearbook-heading" style="margin:14px 0 6px">Your yearbook</h1><div class="sub">Export your timeline as a long horizontal image.</div><div class="yb-tools"><label class="sub">Year <select id="yearbook-year"></select></label><label class="sub">Board <select id="yearbook-board"></select></label><button class="ch on" id="yearbook-generate" type="button">Create timeline</button></div><div class="yb-stage" id="yearbook-stage"><div class="yb-empty" id="yearbook-empty">Your timeline panorama will appear here.</div></div><div class="yb-status" id="yearbook-status" aria-live="polite"></div><div class="yb-actions"><button class="ch" id="yearbook-download" type="button" hidden>Save or share image</button></div></div></section>
 </main>
 <nav class="nav" id="nv" aria-label="Main navigation"></nav>
 <div id="savedcue" role="status" aria-live="polite"><svg viewBox="0 0 16 16" fill="none"><path d="m2.5 8.2 3.7 3.7 7.3-8" stroke="currentColor" stroke-width="1.7"/></svg><span id="savedlabel">Saved to your archive</span></div>
@@ -291,7 +292,7 @@ function navIcon(k){const a={viewBox:'0 0 24 24',fill:'none',stroke:'currentColo
 function render(){
  const pages=[['browse','Browse'],['add','Add'],['you','You']];$('#nv').replaceChildren(...pages.map(([k,l])=>h('button',{class:'tab'+(T===k?' on':''),'aria-current':T===k?'page':'false',on:{click:()=>{T=k;render();scrollTo(0,0)}}},navIcon(k),h('span',{},l))));
  ['add','browse','you'].forEach(k=>$('#v-'+k).hidden=T!==k);
- $('#gd').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ $('#gd').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
  fillBd($('#bd'),$('#bd').value,'Board');
  if(T==='browse')rBrowse();hydrateAttachmentViews();observeBrowseVideos()}
 async function exportArchive(){const msg=$('#backup-msg');msg.textContent='Gathering entries and local media…';try{const localFiles={},externalAssets=[];for(const e of S.entries){const ref=String(e.p||'');if(ref.startsWith('local:')){const id=ref.slice(6);if(localFiles[id])continue;const db=await localFilesDb(),blob=await new Promise((resolve,reject)=>{const req=db.transaction('files').objectStore('files').get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});if(blob)localFiles[id]=await toDataUrl(blob)}else if(ref&&!ref.startsWith('data:')&&!ref.startsWith('blob:')&&!ref.startsWith('https:'))externalAssets.push({entry:e.id,ref})}const keys=['yir-appearance','yir-profile','yir-hand-draft','yir-custom-hand-font','yir-custom-hand-enabled'],preferences={};keys.forEach(k=>{const value=localStorage.getItem(k);if(value!==null)preferences[k]=value});const archive={format:'keep-it-archive',version:1,exportedAt:new Date().toISOString(),data:S,localFiles,preferences,externalAssets};const blob=new Blob([JSON.stringify(archive)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='keep-it-archive-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent=externalAssets.length?'Archive downloaded with local media. '+externalAssets.length+' hosted attachment(s) still depend on the original app.':'Archive downloaded with locally stored media and preferences.'}catch(e){msg.textContent='Couldn’t export the archive. '+(e&&e.message?e.message:'Try again.')}}
@@ -439,7 +440,7 @@ function renderMonthRuler(entries){
  for(let i=0;i<tickCount;i++){
   const mo=majorMap.get(i),bar=h('span',{class:'tick-bar'});
   RulerTickBars.push({bar,major:!!mo});
-  ticks.push(h('div',{class:'ruler-tick'+(mo?' major':'')},mo?h('span',{class:'tick-dot'}):'',bar));
+  ticks.push(h('div',{class:'ruler-tick'+(mo?' major':'')},bar));
  }
  for(let j=0;j<RULER_PAD;j++){
   const bar=h('span',{class:'tick-bar'});
@@ -464,8 +465,8 @@ function applyRulerTransform(syncScroll=true,withHaptics=false){
   const item=RulerTickBars[i],d=Math.abs(i-centerBarIdx);
   if(d<6){
    const w=Math.exp(-(d*d)/10);
-   const sc=1+w*0.65;
-   const op=(item.major?0.34:0.22)+w*0.55;
+   const sc=1+w*(item.major?0.45:0.65);
+   const op=(item.major?0.45:0.22)+w*0.5;
    item.bar.style.transform='scaleY('+sc.toFixed(3)+')';
    item.bar.style.opacity=op.toFixed(3);
   }else if(item.bar.style.transform){
