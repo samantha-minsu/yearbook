@@ -120,15 +120,15 @@
 .b-card.b-text .b-cap{margin-top:6px;font-size:11px;color:var(--mute)}
 .month-ruler{position:relative;flex:0 0 auto;width:calc(100% + 32px);margin-left:-16px;margin-right:-16px;z-index:22;display:flex;flex-direction:column;align-items:center;background:transparent;padding:6px 0 calc(80px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab}
 .month-ruler:active{cursor:grabbing}
-.ruler-label{display:inline-flex;align-items:center;justify-content:center;padding:4px 12px;border-radius:var(--radius-pill);background:rgba(255,255,255,.78);background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);font-size:12px;letter-spacing:.01em;color:var(--ink);margin-bottom:6px;font-weight:400}
-.ruler-viewport{position:relative;height:36px;overflow:hidden;width:100%;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%)}
-.ruler-track{position:absolute;left:0;top:0;height:36px;display:flex;align-items:flex-end;will-change:transform}
-.ruler-tick{position:relative;width:13px;flex:0 0 13px;display:flex;justify-content:center;align-items:flex-end;height:36px}
+.ruler-label{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);margin-bottom:4px;font-weight:500;text-align:center}
+.ruler-viewport{position:relative;height:34px;overflow:hidden;width:100%;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%)}
+.ruler-track{position:absolute;left:0;top:0;height:34px;display:flex;align-items:flex-end;will-change:transform}
+.ruler-tick{position:relative;width:13px;flex:0 0 13px;display:flex;justify-content:center;align-items:flex-end;height:34px}
 .ruler-tick .tick-bar{width:1px;height:10px;background:var(--ink);opacity:.22;transform-origin:bottom center;will-change:transform,opacity;border-radius:1px}
-.ruler-tick.major .tick-bar{height:18px;width:1.5px;opacity:.58}
-.ruler-tick .tick-mo{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.03em;color:var(--mute);white-space:nowrap;pointer-events:none}
-.ruler-needle{position:absolute;left:50%;bottom:0;width:2px;height:24px;border-radius:2px;background:var(--ink);transform:translateX(-50%);pointer-events:none;z-index:2;transition:height .15s ease}
-.month-ruler.scrubbing .ruler-needle{height:28px}
+.ruler-tick.major .tick-bar{opacity:.34}
+.ruler-tick .tick-dot{position:absolute;top:5px;left:50%;width:4px;height:4px;border-radius:999px;background:var(--ink);opacity:.48;transform:translateX(-50%);pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+.ruler-needle{position:absolute;left:50%;bottom:0;width:1.5px;height:21px;border-radius:2px;background:var(--ink);opacity:.85;transform:translateX(-50%);pointer-events:none;z-index:2;transition:height .15s ease,opacity .15s ease}
+.month-ruler.scrubbing .ruler-needle{height:25px;opacity:1}
 #sh>div{border-radius:22px;max-width:348px;width:calc(100% - 32px);padding:18px;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.18);position:relative}
 .ed-close{position:absolute;top:14px;left:14px;width:28px;height:28px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
 .ed-media{margin:16px auto 14px;width:82%;max-width:240px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -330,8 +330,7 @@ function browseCard(e,idx,animate=true,solo=false){
 let CurrentBrowseCols=[],CurrentMasonry=null;
 function formatMonthLabel(ym){
  if(!ym)return'';
- const y=+ym.slice(0,4),curY=new Date().getFullYear();
- return new Date(ym+'-01T12:00:00').toLocaleDateString(undefined,y===curY?{month:'long'}:{month:'long',year:'numeric'});
+ return new Date(ym+'-01T12:00:00').toLocaleDateString(undefined,{month:'short',year:'numeric'}).toUpperCase();
 }
 function focusedMonthFromMasonry(){
  if(!CurrentMasonry||!CurrentBrowseCols.length)return RulerMonths.length?RulerMonths[RulerMonths.length-1].key:'';
@@ -440,7 +439,7 @@ function renderMonthRuler(entries){
  for(let i=0;i<tickCount;i++){
   const mo=majorMap.get(i),bar=h('span',{class:'tick-bar'});
   RulerTickBars.push({bar,major:!!mo});
-  ticks.push(h('div',{class:'ruler-tick'+(mo?' major':'')},mo?h('span',{class:'tick-mo'},mo):'',bar));
+  ticks.push(h('div',{class:'ruler-tick'+(mo?' major':'')},mo?h('span',{class:'tick-dot'}):'',bar));
  }
  for(let j=0;j<RULER_PAD;j++){
   const bar=h('span',{class:'tick-bar'});
@@ -465,8 +464,8 @@ function applyRulerTransform(syncScroll=true,withHaptics=false){
   const item=RulerTickBars[i],d=Math.abs(i-centerBarIdx);
   if(d<6){
    const w=Math.exp(-(d*d)/10);
-   const sc=1+w*(item.major?0.42:0.65);
-   const op=(item.major?0.58:0.22)+w*(item.major?0.37:0.55);
+   const sc=1+w*0.65;
+   const op=(item.major?0.34:0.22)+w*0.55;
    item.bar.style.transform='scaleY('+sc.toFixed(3)+')';
    item.bar.style.opacity=op.toFixed(3);
   }else if(item.bar.style.transform){
@@ -483,11 +482,11 @@ function applyRulerTransform(syncScroll=true,withHaptics=false){
  const lbl=ym?formatMonthLabel(ym):(RulerMonths.length?RulerMonths[RulerMonths.length-1].label:'');
  $('#ruler-label').textContent=lbl+(RulerFine?' · fine':'');
  if(withHaptics){
-  const tickIdx=Math.round(clamped/RULER_STEP),now=performance.now();
+  const tickIdx=Math.round(clamped/(RULER_STEP*3)),now=performance.now();
   if(ym&&ym!==LastHapticMonth){
    LastHapticMonth=ym;LastHapticTick=tickIdx;LastHapticTime=now;
    triggerHaptic('month');
-  }else if(tickIdx!==LastHapticTick&&now-LastHapticTime>=28){
+  }else if(tickIdx!==LastHapticTick&&now-LastHapticTime>=85){
    LastHapticTick=tickIdx;LastHapticTime=now;
    triggerHaptic('tick');
   }
