@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>Remember This Year</title>
 <style>
@@ -16,8 +16,8 @@
       --shadow-card:0 4px 16px rgba(0,0,0,.07)
     }
     @font-face{font-family:'YearbookHandUser';src:local('Brush Script MT'),local('Comic Sans MS');font-weight:400;font-style:normal;font-display:swap}
-    html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;background-color:var(--bg);overflow:hidden;overscroll-behavior:none}*{box-sizing:border-box}[hidden]{display:none!important}
-    body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background-color:var(--bg);background-image:none;color:var(--ink);font:14px/1.45 var(--font-sans)}
+    html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;background-color:var(--bg);overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}*{box-sizing:border-box;touch-action:manipulation}[hidden]{display:none!important}
+    body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background-color:var(--bg);background-image:none;color:var(--ink);font:14px/1.45 var(--font-sans);touch-action:manipulation}
     main{position:relative;z-index:1;max-width:720px;height:100%;overflow:hidden;display:flex;flex-direction:column;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 0}
     .brandmark{width:28px;height:28px;color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none}.brandmark svg{width:26px;height:26px;display:block}.bar{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
     button,select{font:inherit;color:inherit;background:none;cursor:pointer}
@@ -101,13 +101,19 @@
 .browse-menu .bm-div{height:1px;background:var(--line);margin:4px 6px}
 .browse-masonry{flex:1;min-height:0;display:flex;flex-direction:row;gap:14px;align-items:center;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding:4px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:opacity .18s ease}
 .browse-masonry::-webkit-scrollbar{display:none}
-.browse-col{flex:0 0 44vw;max-width:210px;min-width:132px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden}
-.b-card{min-height:0;display:flex;flex-direction:column;cursor:pointer;transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
+.browse-col{flex:0 0 44vw;max-width:210px;min-width:130px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden}
+.browse-col.col-narrow{flex:0 0 39vw;max-width:188px;padding-bottom:16px}
+.browse-col.col-wide{flex:0 0 49vw;max-width:236px;padding-top:14px}
+.browse-col.col-solo{flex:0 0 53vw;max-width:255px}
+.b-card{min-height:0;display:flex;flex-direction:column;align-items:flex-start;cursor:pointer;transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
 .b-card.entering{opacity:0;transform:translateY(14px) scale(.97)}
-.b-card .b-media{width:100%;overflow:hidden;background:rgba(0,0,0,.04)}
-.b-card .b-media img,.b-card .b-media video{width:100%;max-height:22dvh;height:auto;display:block;object-fit:cover}
-.b-card .b-cap{margin-top:6px;font-size:12px;line-height:1.35;color:var(--ink);word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.b-card .b-cap .b-sub{color:var(--mute);font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-card .b-media{width:100%;display:flex;align-items:flex-start;background:transparent}
+.b-card .b-media img,.b-card .b-media video{width:auto;max-width:100%;height:auto;max-height:23dvh;display:block;object-fit:contain}
+.b-card.b-solo .b-media img,.b-card.b-solo .b-media video{max-height:42dvh}
+.b-card .b-cap{margin-top:6px;font-size:12px;line-height:1.35;color:var(--ink);word-break:break-word}
+.b-card .b-cap .b-stars{color:var(--ink);font-size:11px;margin-top:2px;letter-spacing:.5px}
+.b-card .b-cap .b-sub{color:var(--mute);font-size:11.5px;line-height:1.38;margin-top:3px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.b-card.b-solo .b-cap .b-sub{-webkit-line-clamp:10}
 .b-card.b-text{padding:4px 2px;font-size:13.5px;line-height:1.45;color:var(--ink);word-break:break-word;overflow:hidden}
 .b-card.b-text .b-cap{margin-top:6px;font-size:11px;color:var(--mute)}
 .month-ruler{position:relative;flex:0 0 auto;width:calc(100% + 32px);margin-left:-16px;margin-right:-16px;z-index:22;display:flex;flex-direction:column;align-items:center;background:transparent;padding:6px 0 calc(80px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab}
@@ -228,7 +234,7 @@
   <div class="sub" id="handwriting-status">Use your finger or mouse to draw. Keep each letter near the guide lines.</div>
   <div class="r handwrite-controls"><button class="ch" id="handwriting-clear" type="button">Clear</button><span><button class="ch" id="handwriting-prev" type="button">Back</button> <button class="ch on" id="handwriting-next" type="button">Next letter</button></span></div>
  </div>
- <div id="handwriting-result" hidden><div class="sub" style="margin:12px 0">Your handwriting is ready. Here’s a preview:</div><div id="handwriting-sample" class="handwrite-sample">a year worth keeping<br>your space · 2026</div><div class="r" style="margin-top:14px"><button class="ch" id="handwriting-edit" type="button">Edit letters</button> <button class="ch" id="handwriting-redo" type="button">Start over</button><span><a class="ch" id="handwriting-download" download="my-yearbook-handwriting.otf">Download font</a> <button class="ch on" id="handwriting-use" type="button">Use on headings</button></span></div></div>
+ <div id="handwriting-result" hidden><div class="sub" style="margin:12px 0">Your handwriting is ready. Here’s a preview:</div><div id="handwriting-sample" class="handwrite-sample">a year worth keeping<br>your space · 2026</div><div class="r" style="margin-top:14px"><button class="ch" id="handwriting-edit" type="button">Edit letters</button> <button class="ch" id="handwriting-redo" type="button">Start over</button><span><a class="ch" id="handwriting-download" download="my-yearbook-handwriting.otf">Download font</a> <button class="ch on" id="handwriting-use" type="button">Use across app</button></span></div></div>
  <div class="sub" id="handwriting-engine-note" style="margin-top:10px">The font is generated in your browser and saved only on this device.</div>
 </div></div>
 <div class="sheet" id="board-sheet"><div>
@@ -291,9 +297,9 @@ let ActiveBoard=null,BrowseMenuOpen=false;
 function toggleBrowseMenu(force){BrowseMenuOpen=force!==undefined?force:!BrowseMenuOpen;$('#browse-menu').hidden=!BrowseMenuOpen;$('#browse-pill').setAttribute('aria-expanded',String(BrowseMenuOpen))}
 $('#browse-pill').onclick=ev=>{ev.stopPropagation();toggleBrowseMenu()};
 document.addEventListener('click',ev=>{if(BrowseMenuOpen&&!ev.target.closest('.browse-top'))toggleBrowseMenu(false)});
-function browseCard(e,idx,animate=true){
+function browseCard(e,idx,animate=true,solo=false){
  const u=safeUrl(e.u),poster=posterUrl(e.poster),hasMedia=!!(e.p||poster);
- const cls=animate?'b-card entering':'b-card';
+ const cls=(animate?'b-card entering':'b-card')+(solo?' b-solo':'');
  const delay=animate?'transition-delay:'+Math.min(idx*26,240)+'ms':'';
  if(!hasMedia){
   const dateStr=e.d?new Date(e.d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+' — ':'';
@@ -308,10 +314,11 @@ function browseCard(e,idx,animate=true){
  const mediaEl=e.p?attachmentPreview(e):h('div',{class:'b-media'},h('img',{src:poster,alt:e.n||'Memory',loading:'lazy'}));
  if(mediaEl&&mediaEl.classList&&mediaEl.classList.contains('im'))mediaEl.className='b-media';
  const capTitle=e.n||(u?host(u):'');
- const capSub=[e.o?e.o.slice(0,90)+(e.o.length>90?'…':''):'',e.r?'★'.repeat(e.r):''].filter(Boolean).join(' · ');
+ const capStars=e.r?'★'.repeat(e.r):'';
+ const capNote=e.o||'';
  const card=h('div',{class:cls,role:'button',tabindex:'0',style:delay,on:{click:()=>openEd(e),keydown:ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openEd(e)}}}},
   mediaEl,
-  (capTitle||capSub)?h('div',{class:'b-cap'},capTitle?h('div',{},capTitle):'',capSub?h('div',{class:'b-sub'},capSub):''):''
+  (capTitle||capStars||capNote)?h('div',{class:'b-cap'},capTitle?h('div',{},capTitle):'',capStars?h('div',{class:'b-stars'},capStars):'',capNote?h('div',{class:'b-sub'},capNote):''):''
  );
  if(animate)requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove('entering')));
  return card;
@@ -341,11 +348,18 @@ function renderBrowseGrid(animate=true){
   return;
  }
  const cols=[];
- for(let i=0;i<list.length;i+=2){
-  const col=h('div',{class:'browse-col','data-month':(list[i].d||'').slice(0,7)});
-  col.append(browseCard(list[i],list.length-1-i,animate));
-  if(list[i+1])col.append(browseCard(list[i+1],list.length-2-i,animate));
+ let i=0,colIdx=0;
+ while(i<list.length){
+  const e1=list[i],long1=(e1.o||'').length>110,hasMedia1=!!(e1.p||posterUrl(e1.poster));
+  const featureSolo=long1||e1.s||(list.length>3&&hasMedia1&&colIdx%3===1);
+  const e2=!featureSolo&&i+1<list.length?list[i+1]:null;
+  const pair=e2&&(e2.o||'').length<=110&&!e2.s;
+  const variant=!pair?'col-solo':(colIdx%2===0?'col-narrow':'col-wide');
+  const col=h('div',{class:'browse-col '+variant,'data-month':(e1.d||'').slice(0,7)});
+  col.append(browseCard(e1,list.length-1-i,animate,!pair));
+  if(pair){col.append(browseCard(e2,list.length-2-i,animate,false));i+=2}else i+=1;
   cols.push(col);
+  colIdx++;
  }
  CurrentBrowseCols=cols;
  const masonry=h('div',{class:'browse-masonry'},...cols);
@@ -646,7 +660,7 @@ function initAppearance(){try{const a=JSON.parse(localStorage.getItem('yir-appea
 const HAND_CHARS='abcdefghijklmnopqrstuvwxyz0123456789';let HandDraft={},HandAt=0,HandStrokes=[],HandPointer=null,HandFontUrl=null;
 function loadHandDraft(){try{HandDraft=JSON.parse(localStorage.getItem('yir-hand-draft')||'{}')}catch(e){HandDraft={}}}
 function saveHandDraft(){try{localStorage.setItem('yir-hand-draft',JSON.stringify(HandDraft))}catch(e){$('#handwriting-status').textContent='Couldn’t save your draft. Try clearing a few entries from this browser.'}}
-function handwritingFontStyle(data){let style=$('#custom-hand-font-style');if(!style){style=document.createElement('style');style.id='custom-hand-font-style';document.head.append(style)}style.textContent="@font-face{font-family:'YearbookHandUser';src:url(data:font/otf;base64,"+data+") format('opentype');font-weight:400;font-style:normal;font-display:swap}.lettering-custom .hero h1,.lettering-custom .lab,.lettering-custom .you-title{font-family:'YearbookHandUser','Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:0;text-transform:lowercase}.lettering-custom .hero h1{font-size:34px}.lettering-custom .lab{font-size:15px}.handwrite-sample.ready{font-family:'YearbookHandUser','Helvetica Neue',Helvetica,Arial,sans-serif}";$('#handwriting-sample').classList.add('ready')}
+function handwritingFontStyle(data){let style=$('#custom-hand-font-style');if(!style){style=document.createElement('style');style.id='custom-hand-font-style';document.head.append(style)}style.textContent="@font-face{font-family:'YearbookHandUser';src:url(data:font/otf;base64,"+data+") format('opentype');font-weight:400;font-style:normal;font-display:swap}.lettering-custom .hero h1,.lettering-custom #gd,.lettering-custom .lab,.lettering-custom .you-title,.lettering-custom .you-row b,.lettering-custom .browse-pill,.lettering-custom .ruler-label,.lettering-custom .b-card .b-cap>div:first-child,.lettering-custom .b-card.b-text>div:first-child,.lettering-custom #savedlabel{font-family:'YearbookHandUser','Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:0;text-transform:lowercase}.lettering-custom .hero h1{font-size:34px}.lettering-custom .you-title{font-size:32px}.lettering-custom .lab,.lettering-custom .you-row b,.lettering-custom .browse-pill,.lettering-custom .ruler-label{font-size:16px}.lettering-custom .b-card .b-cap>div:first-child,.lettering-custom .b-card.b-text>div:first-child{font-size:16px;line-height:1.3}.handwrite-sample.ready{font-family:'YearbookHandUser','Helvetica Neue',Helvetica,Arial,sans-serif}";$('#handwriting-sample').classList.add('ready')}
 function base64Buffer(data){const binary=atob(data),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes.buffer}function restoreHandwriting(){loadHandDraft();try{const font=localStorage.getItem('yir-custom-hand-font');if(font){handwritingFontStyle(font);prepareFontDownload(base64Buffer(font));if(localStorage.getItem('yir-custom-hand-enabled')==='true')document.body.classList.add('lettering-custom')}}catch(e){}}
 function openHandwriting(){loadHandDraft();$('#lettering-sheet').classList.add('open');const saved=localStorage.getItem('yir-custom-hand-font');if(saved){handwritingFontStyle(saved);$('#handwriting-workspace').hidden=true;$('#handwriting-result').hidden=false;updateHandwritingUseButton()}else{$('#handwriting-workspace').hidden=false;$('#handwriting-result').hidden=true;HandAt=Math.max(0,HAND_CHARS.split('').findIndex(c=>!HandDraft[c]||!HandDraft[c].length));if(HAND_CHARS.split('').every(c=>HandDraft[c]&&HandDraft[c].length))HandAt=HAND_CHARS.length-1;showHandGlyph()}}
 function drawHandGuides(){const c=$('#handwriting-pad'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='rgba(120,130,140,.28)';ctx.lineWidth=1;ctx.setLineDash([4,5]);[34,86,145].forEach(y=>{ctx.beginPath();ctx.moveTo(8,y);ctx.lineTo(312,y);ctx.stroke()});ctx.setLineDash([]);ctx.strokeStyle='#17191d';ctx.lineWidth=4.2;ctx.lineCap='round';ctx.lineJoin='round';for(const stroke of HandStrokes){if(!stroke.length)continue;ctx.beginPath();ctx.moveTo(stroke[0][0],stroke[0][1]);for(let i=1;i<stroke.length;i++)ctx.lineTo(stroke[i][0],stroke[i][1]);if(stroke.length===1){ctx.lineTo(stroke[0][0]+.1,stroke[0][1]+.1)}ctx.stroke()}}
@@ -661,7 +675,7 @@ async function loadOpenType(){if(window.opentype)return window.opentype;if(windo
 function prepareFontDownload(buffer){if(HandFontUrl)URL.revokeObjectURL(HandFontUrl);HandFontUrl=URL.createObjectURL(new Blob([buffer],{type:'font/otf'}));$('#handwriting-download').href=HandFontUrl}
 async function generateHandFont(){if(HAND_CHARS.split('').some(ch=>!HandDraft[ch]||!HandDraft[ch].length))return;const status=$('#handwriting-status');status.textContent='Building your font…';$('#handwriting-next').disabled=true;try{const ot=await loadOpenType(),glyphs=[new ot.Glyph({name:'.notdef',unicode:0,advanceWidth:500,path:new ot.Path()}),new ot.Glyph({name:'space',unicode:32,advanceWidth:280,path:new ot.Path()})];for(const ch of HAND_CHARS)glyphs.push(glyphForChar(ot,ch,HandDraft[ch]));const font=new ot.Font({familyName:'My Yearbook Hand',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs}),buffer=font.toArrayBuffer(),data=bufferBase64(buffer);localStorage.setItem('yir-custom-hand-font',data);handwritingFontStyle(data);prepareFontDownload(buffer);$('#handwriting-workspace').hidden=true;$('#handwriting-result').hidden=false;$('#handwriting-sample').classList.add('ready');status.textContent='Your font is ready.';updateHandwritingUseButton()}catch(e){status.textContent=e.message==='Could not load the font builder'?'Font creation needs an internet connection. Your letters are saved; try again when you’re online.':'Couldn’t build that font yet. Your drawings are saved; try again.';$('#handwriting-next').disabled=false}}
 $('#handwriting-next').onclick=()=>{const ch=HAND_CHARS[HandAt];if(!HandStrokes.length){$('#handwriting-status').textContent=/[a-z]/.test(ch)?'Draw the letter “'+ch+'” first, or go back to it later.':'Draw the number “'+ch+'” first, or go back to it later.';return}HandDraft[ch]=JSON.parse(JSON.stringify(HandStrokes));saveHandDraft();if(HandAt<HAND_CHARS.length-1){HandAt++;showHandGlyph()}else generateHandFont()};
-function updateHandwritingUseButton(){const on=localStorage.getItem('yir-custom-hand-enabled')==='true';$('#handwriting-use').textContent=on?'Remove from headings':'Use on headings'}$('#handwriting-use').onclick=()=>{const on=localStorage.getItem('yir-custom-hand-enabled')!=='true';localStorage.setItem('yir-custom-hand-enabled',String(on));document.body.classList.toggle('lettering-custom',on);updateHandwritingUseButton()};$('#handwriting-edit').onclick=()=>{HandAt=HAND_CHARS.length-1;$('#handwriting-result').hidden=true;$('#handwriting-workspace').hidden=false;showHandGlyph()};$('#handwriting-redo').onclick=()=>{HandDraft={};localStorage.removeItem('yir-hand-draft');localStorage.removeItem('yir-custom-hand-font');localStorage.removeItem('yir-custom-hand-enabled');document.body.classList.remove('lettering-custom');$('#handwriting-result').hidden=true;$('#handwriting-workspace').hidden=false;HandAt=0;HandStrokes=[];showHandGlyph()};
+function updateHandwritingUseButton(){const on=localStorage.getItem('yir-custom-hand-enabled')==='true';$('#handwriting-use').textContent=on?'Remove handwriting':'Use across app'}$('#handwriting-use').onclick=()=>{const on=localStorage.getItem('yir-custom-hand-enabled')!=='true';localStorage.setItem('yir-custom-hand-enabled',String(on));document.body.classList.toggle('lettering-custom',on);updateHandwritingUseButton()};$('#handwriting-edit').onclick=()=>{HandAt=HAND_CHARS.length-1;$('#handwriting-result').hidden=true;$('#handwriting-workspace').hidden=false;showHandGlyph()};$('#handwriting-redo').onclick=()=>{HandDraft={};localStorage.removeItem('yir-hand-draft');localStorage.removeItem('yir-custom-hand-font');localStorage.removeItem('yir-custom-hand-enabled');document.body.classList.remove('lettering-custom');$('#handwriting-result').hidden=true;$('#handwriting-workspace').hidden=false;HandAt=0;HandStrokes=[];showHandGlyph()};
 $('#lettering-open').onclick=openHandwriting;$('#lettering-close').onclick=()=>$('#lettering-sheet').classList.remove('open');$('#lettering-sheet').addEventListener('click',e=>{if(e.target.id==='lettering-sheet')$('#lettering-sheet').classList.remove('open')});
 $('#appearance-open').onclick=()=>{$('#appearance').classList.add('open');fillAppearancePalette();$('#appearance-color').value=AP.color};
 $('#appearance-close').onclick=()=>$('#appearance').classList.remove('open');
@@ -692,5 +706,6 @@ $('#yearbook-download').onclick=downloadYearbook;
 $('#dt').value=today();load();initAppearance();restoreHandwriting();render();cloud().then(()=>backfillMediaImages());
 // Photo input remains available; uploads use the host asset service when present and a compressed local image otherwise.
 
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.querySelector('.brandmark').addEventListener('click',ev=>{ev.preventDefault();const yv=document.querySelector('#yearbook-view');if(yv&&!yv.hidden)yv.hidden=true;T='add';render();scrollTo(0,0)});
 </script></body></html>
