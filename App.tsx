@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
+import * as Haptics from 'expo-haptics';
 import * as Sharing from 'expo-sharing';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, StatusBar, StyleSheet, Text, View } from 'react-native';
@@ -102,8 +103,18 @@ export default function App() {
   }, []);
 
   const handleMessage = async (event: WebViewMessageEvent) => {
-    let message: { type?: string; name?: string; mimeType?: string; base64?: string };
+    let message: { type?: string; kind?: string; name?: string; mimeType?: string; base64?: string };
     try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
+    if (message.type === 'haptic') {
+      if (message.kind === 'month') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      } else if (message.kind === 'fine') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {});
+      } else {
+        Haptics.selectionAsync().catch(() => {});
+      }
+      return;
+    }
     if (message.type !== 'download' || !message.base64 || sharing) return;
     if (!FileSystem.cacheDirectory) {
       Alert.alert('Could not export', 'Temporary file storage is unavailable.');

@@ -119,12 +119,14 @@
 .month-ruler{position:relative;flex:0 0 auto;width:calc(100% + 32px);margin-left:-16px;margin-right:-16px;z-index:22;display:flex;flex-direction:column;align-items:center;background:transparent;padding:6px 0 calc(80px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab}
 .month-ruler:active{cursor:grabbing}
 .ruler-label{display:inline-flex;align-items:center;justify-content:center;padding:4px 12px;border-radius:var(--radius-pill);background:rgba(255,255,255,.78);background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);font-size:12px;letter-spacing:.01em;color:var(--ink);margin-bottom:6px;font-weight:400}
-.ruler-viewport{position:relative;height:24px;overflow:hidden;width:100%}
-.ruler-track{position:absolute;left:0;top:0;height:24px;display:flex;align-items:flex-end;will-change:transform}
-.ruler-tick{width:13px;flex:0 0 13px;display:flex;justify-content:center;align-items:flex-end;height:24px}
-.ruler-tick::after{content:'';width:1px;height:9px;background:rgba(0,0,0,.22);display:block}
-.ruler-tick.major::after{height:19px;background:rgba(0,0,0,.55)}
-.ruler-needle{position:absolute;left:50%;bottom:0;width:1.5px;height:22px;background:var(--ink);transform:translateX(-50%);pointer-events:none;z-index:2}
+.ruler-viewport{position:relative;height:36px;overflow:hidden;width:100%;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%)}
+.ruler-track{position:absolute;left:0;top:0;height:36px;display:flex;align-items:flex-end;will-change:transform}
+.ruler-tick{position:relative;width:13px;flex:0 0 13px;display:flex;justify-content:center;align-items:flex-end;height:36px}
+.ruler-tick .tick-bar{width:1px;height:10px;background:var(--ink);opacity:.22;transform-origin:bottom center;will-change:transform,opacity;border-radius:1px}
+.ruler-tick.major .tick-bar{height:18px;width:1.5px;opacity:.58}
+.ruler-tick .tick-mo{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.03em;color:var(--mute);white-space:nowrap;pointer-events:none}
+.ruler-needle{position:absolute;left:50%;bottom:0;width:2px;height:24px;border-radius:2px;background:var(--ink);transform:translateX(-50%);pointer-events:none;z-index:2;transition:height .15s ease}
+.month-ruler.scrubbing .ruler-needle{height:28px}
 #sh>div{border-radius:22px;max-width:348px;width:calc(100% - 32px);padding:18px;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.18);position:relative}
 .ed-close{position:absolute;top:14px;left:14px;width:28px;height:28px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
 .ed-media{margin:16px auto 14px;width:82%;max-width:240px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -389,12 +391,18 @@ function rBrowse(){
  $('#tg').replaceChildren();
  renderBrowseGrid(true);
 }
-let RulerMonths=[],RulerMajorOffsets=[],RulerOffset=0,RulerMaxOffset=260,RulerVel=0,RulerRaf=0,RulerDrag=null,RulerFine=false;
-const RULER_STEP=13,RULER_PAD=10;
+let RulerMonths=[],RulerMajorOffsets=[],RulerTickBars=[],RulerOffset=0,RulerMaxOffset=260,RulerVel=0,RulerRaf=0,RulerDrag=null,RulerFine=false,LastHapticTick=-1,LastHapticTime=0,LastHapticMonth='';
+const RULER_STEP=13,RULER_PAD=28;
+function triggerHaptic(kind='tick'){
+ try{
+  if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:'haptic',kind}));
+  else if(navigator.vibrate)navigator.vibrate(kind==='month'?10:4);
+ }catch(e){}
+}
 function rulerMonthsList(entries){
  const set=new Set();
  (entries||[]).forEach(e=>{if(e.d&&/^\d{4}-\d{2}/.test(e.d))set.add(e.d.slice(0,7))});
- return [...set].sort().map(k=>({key:k,label:formatMonthLabel(k)}));
+ return [...set].sort().map(k=>({key:k,label:formatMonthLabel(k),short:new Date(k+'-01T12:00:00').toLocaleDateString(undefined,{month:'short'})}));
 }
 function renderMonthRuler(entries){
  RulerMonths=rulerMonthsList(entries);
@@ -406,51 +414,93 @@ function renderMonthRuler(entries){
  if(ruler)ruler.hidden=false;
  const tickCount=Math.max(20,Math.max(CurrentBrowseCols.length*6,RulerMonths.length*14));
  RulerMaxOffset=Math.max(0,(tickCount-1)*RULER_STEP);
- const majorIndices=new Set();
+ const majorMap=new Map();
  if(RulerMonths.length===1){
-  majorIndices.add(tickCount-1);
+  majorMap.set(tickCount-1,RulerMonths[0].short);
  }else{
   RulerMonths.forEach((m)=>{
    const colIdx=CurrentBrowseCols.findIndex(c=>c.dataset.month===m.key);
    const ratio=CurrentBrowseCols.length>1&&colIdx>=0?colIdx/(CurrentBrowseCols.length-1):0;
-   majorIndices.add(Math.round(ratio*(tickCount-1)));
+   majorMap.set(Math.round(ratio*(tickCount-1)),m.short);
   });
  }
- RulerMajorOffsets=[...majorIndices].map(i=>i*RULER_STEP);
+ RulerMajorOffsets=[...majorMap.keys()].map(i=>i*RULER_STEP);
+ RulerTickBars=[];
  const ticks=[];
- for(let j=0;j<RULER_PAD;j++)ticks.push(h('div',{class:'ruler-tick'}));
- for(let i=0;i<tickCount;i++)ticks.push(h('div',{class:'ruler-tick'+(majorIndices.has(i)?' major':'')}));
- for(let j=0;j<RULER_PAD;j++)ticks.push(h('div',{class:'ruler-tick'}));
+ for(let j=0;j<RULER_PAD;j++){
+  const bar=h('span',{class:'tick-bar'});
+  RulerTickBars.push({bar,major:false});
+  ticks.push(h('div',{class:'ruler-tick'},bar));
+ }
+ for(let i=0;i<tickCount;i++){
+  const mo=majorMap.get(i),bar=h('span',{class:'tick-bar'});
+  RulerTickBars.push({bar,major:!!mo});
+  ticks.push(h('div',{class:'ruler-tick'+(mo?' major':'')},mo?h('span',{class:'tick-mo'},mo):'',bar));
+ }
+ for(let j=0;j<RULER_PAD;j++){
+  const bar=h('span',{class:'tick-bar'});
+  RulerTickBars.push({bar,major:false});
+  ticks.push(h('div',{class:'ruler-tick'},bar));
+ }
  track.replaceChildren(...ticks);
  RulerOffset=RulerMaxOffset;
- applyRulerTransform(false);
+ LastHapticMonth=RulerMonths.length?RulerMonths[RulerMonths.length-1].key:'';
+ LastHapticTick=Math.round(RulerOffset/RULER_STEP);
+ applyRulerTransform(false,false);
 }
-function applyRulerTransform(syncScroll=true){
+function applyRulerTransform(syncScroll=true,withHaptics=false){
  const vp=$('#ruler-viewport'),track=$('#ruler-track');if(!vp||!track)return;
- RulerOffset=Math.max(0,Math.min(RulerMaxOffset,RulerOffset));
+ const clamped=Math.max(0,Math.min(RulerMaxOffset,RulerOffset));
+ if(!RulerDrag&&!RulerRaf)RulerOffset=clamped;
  const center=vp.clientWidth/2;
  const padLeft=RULER_PAD*RULER_STEP;
  track.style.transform='translate3d('+(center-padLeft-RulerOffset-RULER_STEP/2)+'px,0,0)';
+ const centerBarIdx=RULER_PAD+RulerOffset/RULER_STEP;
+ for(let i=0;i<RulerTickBars.length;i++){
+  const item=RulerTickBars[i],d=Math.abs(i-centerBarIdx);
+  if(d<6){
+   const w=Math.exp(-(d*d)/10);
+   const sc=1+w*(item.major?0.42:0.65);
+   const op=(item.major?0.58:0.22)+w*(item.major?0.37:0.55);
+   item.bar.style.transform='scaleY('+sc.toFixed(3)+')';
+   item.bar.style.opacity=op.toFixed(3);
+  }else if(item.bar.style.transform){
+   item.bar.style.transform='';
+   item.bar.style.opacity='';
+  }
+ }
  if(syncScroll&&CurrentMasonry){
   const maxS=Math.max(0,CurrentMasonry.scrollWidth-CurrentMasonry.clientWidth);
-  const t=RulerMaxOffset>0?RulerOffset/RulerMaxOffset:1;
+  const t=RulerMaxOffset>0?clamped/RulerMaxOffset:1;
   CurrentMasonry.scrollLeft=t*maxS;
  }
  const ym=focusedMonthFromMasonry();
  const lbl=ym?formatMonthLabel(ym):(RulerMonths.length?RulerMonths[RulerMonths.length-1].label:'');
  $('#ruler-label').textContent=lbl+(RulerFine?' · fine':'');
+ if(withHaptics){
+  const tickIdx=Math.round(clamped/RULER_STEP),now=performance.now();
+  if(ym&&ym!==LastHapticMonth){
+   LastHapticMonth=ym;LastHapticTick=tickIdx;LastHapticTime=now;
+   triggerHaptic('month');
+  }else if(tickIdx!==LastHapticTick&&now-LastHapticTime>=36){
+   LastHapticTick=tickIdx;LastHapticTime=now;
+   triggerHaptic('tick');
+  }
+ }
 }
 function glideRulerTo(target,ease=0.2){
  cancelAnimationFrame(RulerRaf);
  const clamped=Math.max(0,Math.min(RulerMaxOffset,target));
  const step=()=>{
   const diff=clamped-RulerOffset;
-  if(Math.abs(diff)<0.5){RulerOffset=clamped;RulerFine=false;applyRulerTransform(true);RulerRaf=0;return}
-  RulerOffset+=diff*ease;applyRulerTransform(true);RulerRaf=requestAnimationFrame(step);
+  if(Math.abs(diff)<0.5){RulerOffset=clamped;RulerFine=false;applyRulerTransform(true,false);RulerRaf=0;return}
+  RulerOffset+=diff*ease;applyRulerTransform(true,false);RulerRaf=requestAnimationFrame(step);
  };
  RulerRaf=requestAnimationFrame(step);
 }
 function softSnapRuler(){
+ if(RulerOffset<0){glideRulerTo(0,0.22);return}
+ if(RulerOffset>RulerMaxOffset){glideRulerTo(RulerMaxOffset,0.22);return}
  let target=Math.round(RulerOffset/RULER_STEP)*RULER_STEP;
  if(CurrentMasonry&&CurrentBrowseCols.length>1){
   const maxS=Math.max(0,CurrentMasonry.scrollWidth-CurrentMasonry.clientWidth);
@@ -472,11 +522,14 @@ function softSnapRuler(){
  glideRulerTo(target,0.16);
 }
 function coastRuler(){
+ if(RulerOffset<0){glideRulerTo(0,0.24);return}
+ if(RulerOffset>RulerMaxOffset){glideRulerTo(RulerMaxOffset,0.24);return}
  if(Math.abs(RulerVel)<0.07){softSnapRuler();return}
  RulerOffset-=RulerVel*16;
  RulerVel*=0.94;
- applyRulerTransform(true);
- if(RulerOffset<=0||RulerOffset>=RulerMaxOffset){RulerRaf=0;return}
+ applyRulerTransform(true,true);
+ if(RulerOffset<=0){RulerOffset=0;glideRulerTo(0,0.24);return}
+ if(RulerOffset>=RulerMaxOffset){RulerOffset=RulerMaxOffset;glideRulerTo(RulerMaxOffset,0.24);return}
  RulerRaf=requestAnimationFrame(coastRuler);
 }
 const rulerEl=$('#month-ruler');
@@ -484,6 +537,7 @@ if(rulerEl){
  rulerEl.addEventListener('touchmove',ev=>ev.preventDefault(),{passive:false});
  rulerEl.addEventListener('pointerdown',ev=>{
   cancelAnimationFrame(RulerRaf);RulerRaf=0;RulerFine=false;
+  rulerEl.classList.add('scrubbing');
   rulerEl.setPointerCapture(ev.pointerId);
   RulerDrag={id:ev.pointerId,startX:ev.clientX,startY:ev.clientY,lastX:ev.clientX,lastT:performance.now(),moved:false};
  });
@@ -493,20 +547,26 @@ if(rulerEl){
   if(Math.abs(ev.clientX-RulerDrag.startX)>5)RulerDrag.moved=true;
   const dy=Math.max(0,RulerDrag.startY-ev.clientY);
   const precision=dy>65?0.2:dy>26?0.45:1;
+  const wasFine=RulerFine;
   RulerFine=precision<1;
+  if(RulerFine&&!wasFine)triggerHaptic('fine');
   const vx=dx/dt;
   const accel=precision===1&&Math.abs(vx)>0.5?1+Math.min(1.6,Math.abs(vx)*0.8):precision;
-  RulerOffset-=dx*accel;
-  RulerVel=vx*accel;
+  const over=RulerOffset<0||RulerOffset>RulerMaxOffset;
+  RulerOffset-=dx*accel*(over?0.28:1);
+  RulerOffset=Math.max(-46,Math.min(RulerMaxOffset+46,RulerOffset));
+  RulerVel=over?0:vx*accel;
   RulerDrag.lastX=ev.clientX;RulerDrag.lastT=now;
-  applyRulerTransform(true);
+  applyRulerTransform(true,true);
  });
  const endRuler=ev=>{
   if(!RulerDrag||RulerDrag.id!==ev.pointerId)return;
+  rulerEl.classList.remove('scrubbing');
   const wasTap=!RulerDrag.moved;
   RulerDrag=null;RulerFine=false;
   if(wasTap){
    const vp=$('#ruler-viewport'),rect=vp.getBoundingClientRect(),deltaX=ev.clientX-(rect.left+rect.width/2);
+   triggerHaptic('tick');
    glideRulerTo(RulerOffset+deltaX);
    return;
   }
@@ -518,8 +578,8 @@ if(rulerEl){
   ev.preventDefault();
   cancelAnimationFrame(RulerRaf);RulerRaf=0;
   const d=Math.abs(ev.deltaX)>Math.abs(ev.deltaY)?ev.deltaX:ev.deltaY;
-  RulerOffset+=d*0.75;
-  applyRulerTransform(true);
+  RulerOffset=Math.max(-24,Math.min(RulerMaxOffset+24,RulerOffset+d*0.75));
+  applyRulerTransform(true,true);
   clearTimeout(rulerEl._snapTmr);
   rulerEl._snapTmr=setTimeout(softSnapRuler,160);
  },{passive:false});
