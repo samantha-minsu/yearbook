@@ -128,6 +128,8 @@ export default function App() {
   const sessionRef = useRef<Session | null>(null);
   const appleAvailableRef = useRef(false);
   const uploadedMediaCacheRef = useRef<{ userId: string; names: Set<string> } | null>(null);
+  const uploadQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const uploadBatchFailedRef = useRef(0);
 
   const sendToWebView = useCallback((payload: Record<string, unknown>) => {
     const jsonLiteral = JSON.stringify(JSON.stringify(payload)).replace(/</g, '\\u003c');
@@ -318,6 +320,7 @@ export default function App() {
         }
         const missing = neededIds.filter((id) => !uploadedSet.has(id));
         if (missing.length > 0) {
+          uploadBatchFailedRef.current = 0;
           sendToWebView({ type: 'sync:needMedia', mediaIds: missing });
         } else {
           sendToWebView({
@@ -335,28 +338,31 @@ export default function App() {
 
     if (message.type === 'sync:uploadMedia') {
       const userId = sessionRef.current?.user?.id;
-      if (!userId || !message.mediaId || !message.base64) return;
-      try {
-        await uploadUserMedia(
-          userId,
-          message.mediaId,
-          message.mimeType || 'application/octet-stream',
-          message.base64
-        );
-        if (uploadedMediaCacheRef.current?.userId === userId) {
-          uploadedMediaCacheRef.current.names.add(message.mediaId);
+      const mediaId = message.mediaId;
+      const base64 = message.base64;
+      const mimeType = message.mimeType || 'application/octet-stream';
+      const remaining = message.remaining ?? 0;
+      if (!userId || !mediaId || !base64) return;
+      uploadQueueRef.current = uploadQueueRef.current.then(async () => {
+        try {
+          await uploadUserMedia(userId, mediaId, mimeType, base64);
+          if (uploadedMediaCacheRef.current?.userId === userId) {
+            uploadedMediaCacheRef.current.names.add(mediaId);
+          }
+        } catch (err) {
+          uploadBatchFailedRef.current += 1;
+          sendToWebView({ type: 'sync:status', state: 'error', message: friendlySyncError(err) });
+        } finally {
+          if (remaining <= 0 && uploadBatchFailedRef.current === 0) {
+            sendToWebView({
+              type: 'sync:status',
+              state: 'synced',
+              at: new Date().toISOString(),
+              message: 'All entries and media backed up.',
+            });
+          }
         }
-        if ((message.remaining ?? 0) <= 0) {
-          sendToWebView({
-            type: 'sync:status',
-            state: 'synced',
-            at: new Date().toISOString(),
-            message: 'All entries and media backed up.',
-          });
-        }
-      } catch (err) {
-        sendToWebView({ type: 'sync:status', state: 'error', message: friendlySyncError(err) });
-      }
+      });
       return;
     }
 
