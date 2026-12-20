@@ -1,10 +1,30 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { Session } from '@supabase/supabase-js';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Haptics from 'expo-haptics';
 import * as Sharing from 'expo-sharing';
-import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
+import {
+  completeAuthFromUrl,
+  isAppleAuthAvailable,
+  signInWithAppleNative,
+  signInWithEmailNative,
+  signInWithGoogleNative,
+} from './authHelpers';
+import {
+  ArchivePayload,
+  collectLocalMediaIds,
+  downloadUserMedia,
+  fetchRemoteArchive,
+  friendlySyncError,
+  listUploadedMediaNames,
+  toAuthSnapshot,
+  uploadUserMedia,
+  upsertRemoteArchive,
+} from './cloudSync';
+import { supabase } from './supabaseClient';
 
 const prototypeHtml: string = require('./outputs/Remember This Year.html');
 const prototypeBaseUrl = 'https://keep-it-yearbook.local/';
@@ -83,11 +103,102 @@ async function migrateNativeArchiveIntoPrototype(source: string) {
   return source.replace('</head>', `${bridge}</head>`);
 }
 
+type BridgeMessage = {
+  type?: string;
+  kind?: string;
+  name?: string;
+  mimeType?: string;
+  base64?: string;
+  email?: string;
+  password?: string;
+  mode?: 'signin' | 'signup' | 'magic';
+  data?: ArchivePayload;
+  prefs?: Record<string, unknown>;
+  mediaId?: string;
+  mediaIds?: string[];
+  remaining?: number;
+};
+
 export default function App() {
   const [html, setHtml] = useState<string | null>(null);
   const [loadError, setLoadError] = useState('');
   const [sharing, setSharing] = useState(false);
   const [webViewKey, setWebViewKey] = useState(0);
+  const webViewRef = useRef<WebView<Record<string, unknown>> | null>(null);
+  const sessionRef = useRef<Session | null>(null);
+  const appleAvailableRef = useRef(false);
+  const uploadedMediaCacheRef = useRef<{ userId: string; names: Set<string> } | null>(null);
+
+  const sendToWebView = useCallback((payload: Record<string, unknown>) => {
+    const jsonLiteral = JSON.stringify(JSON.stringify(payload)).replace(/</g, '\\u003c');
+    webViewRef.current?.injectJavaScript(
+      `window.__nativeBridge && window.__nativeBridge(JSON.parse(${jsonLiteral})); true;`
+    );
+  }, []);
+
+  const pushAuthState = useCallback(
+    (session: Session | null) => {
+      const snapshot = toAuthSnapshot(session);
+      sendToWebView({
+        type: 'authState',
+        ...snapshot,
+        appleAvailable: appleAvailableRef.current,
+      });
+    },
+    [sendToWebView]
+  );
+
+  useEffect(() => {
+    let active = true;
+    isAppleAuthAvailable().then((available) => {
+      appleAvailableRef.current = available;
+      if (active) pushAuthState(sessionRef.current);
+    });
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      sessionRef.current = data.session;
+      pushAuthState(data.session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      sessionRef.current = nextSession;
+      if (!nextSession) {
+        uploadedMediaCacheRef.current = null;
+      }
+      if (active) pushAuthState(nextSession);
+    });
+
+    const handleDeepLink = (url: string | null | undefined) => {
+      if (!url) return;
+      completeAuthFromUrl(url)
+        .then((handled) => {
+          if (handled && active) {
+            sendToWebView({ type: 'authResult', ok: true, message: 'Signed in.' });
+          }
+        })
+        .catch((err) => {
+          if (active) {
+            sendToWebView({
+              type: 'authResult',
+              ok: false,
+              message: err instanceof Error ? err.message : 'Sign-in link could not be verified.',
+            });
+          }
+        });
+    };
+
+    Linking.getInitialURL().then(handleDeepLink).catch(() => {});
+    const linkSub = Linking.addEventListener('url', (event) => handleDeepLink(event.url));
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+      linkSub.remove();
+    };
+  }, [pushAuthState, sendToWebView]);
 
   useEffect(() => {
     let active = true;
@@ -103,7 +214,7 @@ export default function App() {
   }, []);
 
   const handleMessage = async (event: WebViewMessageEvent) => {
-    let message: { type?: string; kind?: string; name?: string; mimeType?: string; base64?: string };
+    let message: BridgeMessage;
     try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
     if (message.type === 'haptic') {
       if (message.kind === 'month') {
@@ -113,6 +224,178 @@ export default function App() {
       } else {
         Haptics.selectionAsync().catch(() => {});
       }
+      return;
+    }
+
+    if (message.type === 'auth:ready') {
+      const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      sessionRef.current = data.session;
+      pushAuthState(data.session);
+      return;
+    }
+
+    if (message.type === 'auth:apple') {
+      try {
+        const res = await signInWithAppleNative();
+        sendToWebView({ type: 'authResult', ok: true, canceled: !!res.canceled, message: res.message || '' });
+      } catch (err) {
+        sendToWebView({
+          type: 'authResult',
+          ok: false,
+          message: err instanceof Error ? err.message : 'Apple sign-in failed.',
+        });
+      }
+      return;
+    }
+
+    if (message.type === 'auth:google') {
+      try {
+        const res = await signInWithGoogleNative();
+        sendToWebView({ type: 'authResult', ok: true, canceled: !!res.canceled, message: res.message || '' });
+      } catch (err) {
+        sendToWebView({
+          type: 'authResult',
+          ok: false,
+          message: err instanceof Error ? err.message : 'Google sign-in failed.',
+        });
+      }
+      return;
+    }
+
+    if (message.type === 'auth:email') {
+      try {
+        const res = await signInWithEmailNative({
+          email: message.email || '',
+          password: message.password || '',
+          mode: message.mode || 'signin',
+        });
+        sendToWebView({
+          type: 'authResult',
+          ok: true,
+          pendingConfirmation: !!res.pendingConfirmation,
+          message: res.message,
+        });
+      } catch (err) {
+        sendToWebView({
+          type: 'authResult',
+          ok: false,
+          message: err instanceof Error ? err.message : 'Email sign-in failed.',
+        });
+      }
+      return;
+    }
+
+    if (message.type === 'auth:signout') {
+      await supabase.auth.signOut().catch(() => {});
+      uploadedMediaCacheRef.current = null;
+      sessionRef.current = null;
+      pushAuthState(null);
+      sendToWebView({
+        type: 'authResult',
+        ok: true,
+        message: 'Signed out. Your local archive remains saved on this device.',
+      });
+      return;
+    }
+
+    if (message.type === 'sync:push') {
+      const userId = sessionRef.current?.user?.id;
+      if (!userId || !message.data) return;
+      sendToWebView({ type: 'sync:status', state: 'syncing', message: 'Backing up to cloud…' });
+      try {
+        await upsertRemoteArchive(userId, message.data, message.prefs || {});
+        const neededIds = collectLocalMediaIds(message.data.entries || []);
+        let uploadedSet: Set<string>;
+        if (uploadedMediaCacheRef.current?.userId === userId) {
+          uploadedSet = uploadedMediaCacheRef.current.names;
+        } else {
+          try {
+            uploadedSet = await listUploadedMediaNames(userId);
+          } catch {
+            uploadedSet = new Set<string>();
+          }
+          uploadedMediaCacheRef.current = { userId, names: uploadedSet };
+        }
+        const missing = neededIds.filter((id) => !uploadedSet.has(id));
+        if (missing.length > 0) {
+          sendToWebView({ type: 'sync:needMedia', mediaIds: missing });
+        } else {
+          sendToWebView({
+            type: 'sync:status',
+            state: 'synced',
+            at: new Date().toISOString(),
+            message: 'All entries and media backed up.',
+          });
+        }
+      } catch (err) {
+        sendToWebView({ type: 'sync:status', state: 'error', message: friendlySyncError(err) });
+      }
+      return;
+    }
+
+    if (message.type === 'sync:uploadMedia') {
+      const userId = sessionRef.current?.user?.id;
+      if (!userId || !message.mediaId || !message.base64) return;
+      try {
+        await uploadUserMedia(
+          userId,
+          message.mediaId,
+          message.mimeType || 'application/octet-stream',
+          message.base64
+        );
+        if (uploadedMediaCacheRef.current?.userId === userId) {
+          uploadedMediaCacheRef.current.names.add(message.mediaId);
+        }
+        if ((message.remaining ?? 0) <= 0) {
+          sendToWebView({
+            type: 'sync:status',
+            state: 'synced',
+            at: new Date().toISOString(),
+            message: 'All entries and media backed up.',
+          });
+        }
+      } catch (err) {
+        sendToWebView({ type: 'sync:status', state: 'error', message: friendlySyncError(err) });
+      }
+      return;
+    }
+
+    if (message.type === 'sync:pull') {
+      const userId = sessionRef.current?.user?.id;
+      if (!userId) return;
+      sendToWebView({ type: 'sync:status', state: 'syncing', message: 'Checking cloud backup…' });
+      try {
+        const archive = await fetchRemoteArchive(userId);
+        sendToWebView({ type: 'sync:remoteArchive', userId, archive: archive || null });
+      } catch (err) {
+        sendToWebView({ type: 'sync:status', state: 'error', message: friendlySyncError(err) });
+      }
+      return;
+    }
+
+    if (message.type === 'sync:downloadMedia') {
+      const userId = sessionRef.current?.user?.id;
+      const ids = Array.isArray(message.mediaIds) ? message.mediaIds : [];
+      if (!userId || ids.length === 0) return;
+      for (const mediaId of ids) {
+        try {
+          const file = await downloadUserMedia(userId, mediaId);
+          sendToWebView({
+            type: 'sync:mediaFile',
+            mediaId,
+            mimeType: file.mimeType,
+            base64: file.base64,
+          });
+        } catch {
+          // Leave missing individual cloud files non-fatal so local entries keep rendering.
+        }
+      }
+      sendToWebView({
+        type: 'sync:status',
+        state: 'synced',
+        at: new Date().toISOString(),
+        message: 'Cloud media synced.',
+      });
       return;
     }
     if (message.type !== 'download' || !message.base64 || sharing) return;
@@ -143,6 +426,7 @@ export default function App() {
       <StatusBar barStyle="dark-content" />
       {source ? (
         <WebView
+          ref={webViewRef}
           key={webViewKey}
           source={source}
           originWhitelist={['https://*', 'http://*', 'about:blank']}

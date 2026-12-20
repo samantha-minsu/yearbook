@@ -2,12 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
-<title>Remember This Year</title>
+<title>Yearbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
 <style>
     /* Design System Tokens — Minimalist Archival + Tactile Scrapbook */
     :root{
       --bg:#f4f4f3;--surface:#ffffff;--ink:#111111;--mute:#7a7a7a;--line:rgba(0,0,0,.1);--hi:rgba(0,0,0,.04);
-      --font-sans:-apple-system,"Apple SD Gothic Neo","Helvetica Neue",Helvetica,Arial,sans-serif;
+      --font-sans:"DM Mono","Apple SD Gothic Neo","Noto Sans KR",ui-monospace,SFMono-Regular,Menlo,monospace;
       --font-hand:"YearbookHandUser","Brush Script MT",cursive;
       --radius-sm:10px;--radius-md:16px;--radius-lg:20px;--radius-pill:999px;--radius-full:9999px;
       --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
@@ -17,10 +20,11 @@
     }
     @font-face{font-family:'YearbookHandUser';src:local('Brush Script MT'),local('Comic Sans MS');font-weight:400;font-style:normal;font-display:swap}
     html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;background-color:var(--bg);overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}*{box-sizing:border-box;touch-action:manipulation}[hidden]{display:none!important}
-    body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background-color:var(--bg);background-image:none;color:var(--ink);font:14px/1.45 var(--font-sans);touch-action:manipulation}
+    body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background-color:var(--bg);background-image:none;color:var(--ink);font:300 13.5px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased;touch-action:manipulation}
     main{position:relative;z-index:1;max-width:720px;height:100%;overflow:hidden;display:flex;flex-direction:column;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 0}
     .brandmark{width:28px;height:28px;color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none}.brandmark svg{width:26px;height:26px;display:block}.bar{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
     button,select{font:inherit;color:inherit;background:none;cursor:pointer}
+    input,textarea{font:inherit;color:inherit}
     .ch{border:1px solid rgba(0,0,0,.065);border-color:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:var(--radius-pill);padding:6px 13px;color:var(--ink);background:rgba(255,255,255,.72);background:color-mix(in srgb,var(--surface) 78%,var(--bg));box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 1px 3px rgba(0,0,0,.045);font-size:12px;font-weight:500;transition:background .15s,transform .12s,box-shadow .12s}
     .ch:active{transform:scale(.97);box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
     .ch.on{background:var(--ink);color:var(--surface);border-color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.14)}
@@ -151,6 +155,19 @@
 .ed-star{background:none;border:0;padding:0;font-size:28px;line-height:1;cursor:pointer;color:#d6d6d6;transition:transform .12s ease,color .12s ease}
 .ed-star.on{color:#8e8e8e}
 .ed-star:active{transform:scale(1.18)}
+#you-home{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:96px}
+.auth-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.auth-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;font-size:13px;line-height:1;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55);transition:transform .12s ease,opacity .15s ease}
+.auth-btn:active{transform:scale(.97)}
+.auth-btn[disabled]{opacity:.55;cursor:default}
+.auth-btn.apple{background:#111111;color:#ffffff;border-color:#111111;box-shadow:none}
+.auth-tabs{display:flex;gap:6px;margin:10px 0 12px;flex-wrap:wrap}
+.auth-field{display:block;width:100%;box-sizing:border-box;font-family:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;outline:none}
+.auth-field:focus{border-color:var(--ink)}
+body,button,select,input,textarea,.hero h1,.you-title,.ch,.pl,.browse-pill,.tab,.blk .tt,.you-row b,#gd,.ruler-label,.ed-date-pill,.ed-board-pill{font-weight:300}
+b,strong,.mr b{font-weight:400}
+.hero h1,.you-title{letter-spacing:-.03em}
+.tab{font-size:11.5px;letter-spacing:-.02em}
 </style></head><body>
 
 <main>
@@ -198,7 +215,7 @@
   </div>
  </div>
 </section>
-<section id="v-you" hidden><div id="you-home"><h1 class="you-title">You</h1><div class="you-row"><div><b>Timeline export</b><div class="sub">Turn your saved blocks into a long horizontal keepsake.</div></div><button class="ch" id="yearbook-open">Create timeline</button></div><div class="you-row"><div><b>Background</b><div class="sub">Choose a color or photo for your archive.</div></div><button class="ch" id="appearance-open" aria-label="Customize background">Customize</button></div><div class="you-row"><div><b>Your handwriting</b><div class="sub">Write the alphabet to make a personal font for headings.</div></div><button class="ch" id="lettering-open">Create font</button></div><div class="lab">Your archive</div><div class="you-row"><div><b>Backup</b><div class="sub">Move your archive and locally stored media to another device.</div></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><button class="ch" id="backup">Export archive</button><button class="ch" id="restore-backup">Import archive</button><input id="backup-file" type="file" accept="application/json,.json" hidden></div></div><div class="sub" id="backup-msg" aria-live="polite"></div><div class="you-row"><div><b>Storage</b><div class="sub">Storage and sync details are still being decided.</div></div></div></div><div id="yearbook-view" class="yearbook-panel" hidden><div class="r"><button class="ch" id="yearbook-back">← You</button><span class="lab" style="margin:0">TIMELINE EXPORT</span></div><h1 class="you-title" id="yearbook-heading" style="margin:14px 0 6px">Timeline export</h1><div class="sub">Export your timeline as a long horizontal image.</div><div class="yb-tools"><label class="sub">Year <select id="yearbook-year"></select></label><label class="sub">Board <select id="yearbook-board"></select></label><button class="ch on" id="yearbook-generate" type="button">Create timeline</button></div><div class="yb-stage" id="yearbook-stage"><div class="yb-empty" id="yearbook-empty">Your timeline panorama will appear here.</div></div><div class="yb-status" id="yearbook-status" aria-live="polite"></div><div class="yb-actions"><button class="ch" id="yearbook-download" type="button" hidden>Save or share image</button></div></div></section>
+<section id="v-you" hidden><div id="you-home"><h1 class="you-title">You</h1><div class="you-row"><div><b>Timeline export</b><div class="sub">Turn your saved blocks into a long horizontal keepsake.</div></div><button class="ch" id="yearbook-open">Create timeline</button></div><div class="you-row"><div><b>Background</b><div class="sub">Choose a color or photo for your archive.</div></div><button class="ch" id="appearance-open" aria-label="Customize background">Customize</button></div><div class="you-row"><div><b>Your handwriting</b><div class="sub">Write the alphabet to make a personal font for headings.</div></div><button class="ch" id="lettering-open">Create font</button></div><div class="lab">Account &amp; Sync</div><div id="auth-signed-out"><div class="you-row" style="display:block"><div><b>Sign in to back up &amp; sync</b><div class="sub">Keep your yearbook backed up and synced across devices. Your archive still works locally without an account.</div></div><div class="auth-actions"><button class="auth-btn apple" id="auth-apple-btn" type="button"><svg width="12" height="15" viewBox="0 0 170 170" fill="currentColor" aria-hidden="true"><path d="M150.4 130.3c-2.4 5.6-5.3 10.7-8.7 15.5-4.6 6.5-8.4 11-11.3 13.5-4.5 4.1-9.3 6.2-14.5 6.4-3.7 0-8.2-1.1-13.4-3.2-5.2-2.2-10-3.2-14.4-3.2-4.6 0-9.6 1.1-14.9 3.2-5.3 2.1-9.6 3.3-12.9 3.4-5 .2-9.9-2-14.8-6.6-3.1-2.7-7-7.4-11.8-14-5.1-7.1-9.3-15.4-12.5-24.8-3.5-10.1-5.2-19.9-5.2-29.4 0-10.9 2.4-20.2 7.1-28.1 3.7-6.3 8.7-11.3 14.9-15 6.2-3.7 12.9-5.6 20.1-5.7 4 0 9.1 1.2 15.5 3.6 6.4 2.4 10.5 3.6 12.3 3.6 1.4 0 5.9-1.4 13.7-4.2 7.3-2.6 13.5-3.7 18.6-3.3 13.7 1.1 24 6.5 30.9 16.2-12.3 7.5-18.3 17.9-18.1 31.3.1 10.4 3.9 19.1 11.4 26 5.1 4.8 11.1 7.9 17.9 9.2-1.4 4.2-3 8.2-4.9 12.1zM119.2 31c0 8.1-3 15.7-8.9 22.8-7.1 8.3-15.7 13.1-25 12.4-.1-.9-.2-1.9-.2-3 0-7.8 3.4-16.2 9.5-23.1 3-3.5 6.9-6.4 11.6-8.7 4.7-2.2 9.1-3.5 13.3-3.7.1 1.2.2 2.3.2 3.3z"/></svg><span>Continue with Apple</span></button><button class="auth-btn" id="auth-google-btn" type="button"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg><span>Continue with Google</span></button><button class="ch" id="auth-email-open" type="button">Email</button></div></div></div><div id="auth-signed-in" hidden><div class="you-row"><div><b id="auth-user-name">Account</b><div class="sub" id="auth-user-sub">Signed in</div></div><button class="ch" id="auth-signout-btn" type="button">Sign out</button></div><div class="you-row"><div><b>Cloud sync</b><div class="sub" id="sync-status-text">Ready to sync</div></div><button class="ch" id="sync-now-btn" type="button">Sync now</button></div></div><div class="sub" id="auth-msg" aria-live="polite"></div><div class="lab">Your archive</div><div class="you-row"><div><b>Backup</b><div class="sub">Move your archive and locally stored media to another device.</div></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><button class="ch" id="backup">Export archive</button><button class="ch" id="restore-backup">Import archive</button><input id="backup-file" type="file" accept="application/json,.json" hidden></div></div><div class="sub" id="backup-msg" aria-live="polite"></div></div><div id="yearbook-view" class="yearbook-panel" hidden><div class="r"><button class="ch" id="yearbook-back">← You</button><span class="lab" style="margin:0">TIMELINE EXPORT</span></div><h1 class="you-title" id="yearbook-heading" style="margin:14px 0 6px">Timeline export</h1><div class="sub">Export your timeline as a long horizontal image.</div><div class="yb-tools"><label class="sub">Year <select id="yearbook-year"></select></label><label class="sub">Board <select id="yearbook-board"></select></label><button class="ch on" id="yearbook-generate" type="button">Create timeline</button></div><div class="yb-stage" id="yearbook-stage"><div class="yb-empty" id="yearbook-empty">Your timeline panorama will appear here.</div></div><div class="yb-status" id="yearbook-status" aria-live="polite"></div><div class="yb-actions"><button class="ch" id="yearbook-download" type="button" hidden>Save or share image</button></div></div></section>
 </main>
 <nav class="nav" id="nv" aria-label="Main navigation"></nav>
 <div id="savedcue" role="status" aria-live="polite"><svg viewBox="0 0 16 16" fill="none"><path d="m2.5 8.2 3.7 3.7 7.3-8" stroke="currentColor" stroke-width="1.7"/></svg><span id="savedlabel">Saved to your archive</span></div>
@@ -254,6 +271,14 @@
  <div class="r"><span></span><button class="ch on" id="board-create" type="button">Create board</button></div>
 </div></div>
 <div class="sheet" id="appearance"><div><div class="r"><b>Background</b><button class="ch" id="appearance-close">Close</button></div><div class="lab">Choose a color</div><div class="chs" id="appearance-palette"></div><label class="sub" for="appearance-color">Custom color</label><input id="appearance-color" type="color" value="#ffffff" style="display:block;width:46px;height:38px;border:0;background:none;padding:3px;margin:6px 0 14px"><div class="lab">Or choose a photo</div><button class="pl" id="appearance-photo-open">+ Background photo</button><input id="appearance-photo" type="file" accept="image/*" hidden><button class="ch" id="appearance-clear" style="margin-left:6px">Clear photo</button><div class="sub" id="appearance-note" style="margin-top:12px">Your background is saved on this device.</div></div></div>
+<div class="sheet" id="auth-sheet"><div>
+ <div class="r"><b>Account</b><button class="ch" id="auth-sheet-close" type="button">Close</button></div>
+ <div class="auth-tabs"><button class="ch on" id="auth-tab-signin" type="button">Sign in</button><button class="ch" id="auth-tab-signup" type="button">Create account</button><button class="ch" id="auth-tab-magic" type="button">Email link</button></div>
+ <input class="auth-field" id="auth-email-input" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" placeholder="Email address">
+ <input class="auth-field" id="auth-password-input" type="password" autocomplete="current-password" placeholder="Password (min 6 characters)">
+ <div class="sub" id="auth-sheet-msg" aria-live="polite" style="min-height:18px;margin-bottom:10px"></div>
+ <div class="r"><span></span><button class="ch on" id="auth-email-submit" type="button">Sign in</button></div>
+</div></div>
 
 <script>
 const TY=['watched','thought','moment'],MK=['movie','show','book','podcast','album','other'],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -262,7 +287,13 @@ let PendingEntry=null;let S={entries:[],refl:{},boards:[]},T='add',M='month',F='
 const $=s=>document.querySelector(s);
 function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){if(k==='on')for(const v in a.on)e.addEventListener(v,a.on[v]);else if(a[k]===false||a[k]==null)e.removeAttribute(k);else if(a[k]===true)e.setAttribute(k,'');else e.setAttribute(k,a[k])}c.flat().forEach(x=>e.append(x instanceof Node?x:document.createTextNode(x==null?'':x)));return e}
 const base=()=>({entries:[],refl:{},boards:[]});
-function persist(){try{localStorage.setItem('yir2',JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(()=>{if(dref)dref.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},600)}
+let NativeAuth={signedIn:false,user:null,appleAvailable:true},SyncBusy=false,SyncPushTimer=null,AuthBusy=false,AuthMode='signin',PulledUid=null;
+function currentSyncPrefs(){const prefs={};['yir-appearance','yir-custom-hand-enabled'].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)prefs[k]=v});return prefs}
+function applySyncPrefs(prefs){if(!prefs||typeof prefs!=='object')return;let changedApp=false;if(typeof prefs['yir-appearance']==='string'&&!localStorage.getItem('yir-appearance')){localStorage.setItem('yir-appearance',prefs['yir-appearance']);initAppearance();changedApp=true}if(typeof prefs['yir-custom-hand-enabled']==='string'&&!localStorage.getItem('yir-custom-hand-enabled')){localStorage.setItem('yir-custom-hand-enabled',prefs['yir-custom-hand-enabled']);restoreHandwriting();changedApp=true}return changedApp}
+function scheduleNativeSyncPush(){clearTimeout(SyncPushTimer);if(!NativeAuth.signedIn||!window.ReactNativeWebView)return;SyncPushTimer=setTimeout(()=>triggerNativeSyncPush(),1200)}
+function triggerNativeSyncPush(){if(!NativeAuth.signedIn||!window.ReactNativeWebView)return;window.ReactNativeWebView.postMessage(JSON.stringify({type:'sync:push',data:{entries:S.entries,refl:S.refl,boards:S.boards},prefs:currentSyncPrefs()}))}
+function triggerNativeSyncPull(){if(!NativeAuth.signedIn||!window.ReactNativeWebView)return;window.ReactNativeWebView.postMessage(JSON.stringify({type:'sync:pull'}))}
+function persist(skipCloudPush=false){try{localStorage.setItem('yir2',JSON.stringify(S));if(!skipCloudPush)localStorage.setItem('yir-sync-dirty','1')}catch(e){}clearTimeout(tmr);tmr=setTimeout(()=>{if(dref)dref.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},600);if(!skipCloudPush)scheduleNativeSyncPush()}
 function load(){try{const x=JSON.parse(localStorage.getItem('yir2')||localStorage.getItem('yir'));if(x&&x.entries)S=Object.assign(base(),x);S.entries.forEach(e=>{if(e.t==='learned')e.t='thought'})}catch(e){}}
 let cueTimer=null;function savedCue(label){const n=$('#savedcue');$('#savedlabel').textContent=label||'Saved to your archive';n.classList.remove('show');void n.offsetWidth;n.classList.add('show');clearTimeout(cueTimer);cueTimer=setTimeout(()=>n.classList.remove('show'),2200)}
 async function cloud(){try{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;dref=db.collection('data/users/'+id).doc('yir');const s=await dref.get();if(s.exists){const d=s.data();if(d&&d.entries&&d.entries.length>=S.entries.length){S=Object.assign(base(),d);S.entries.forEach(e=>{if(e.t==='learned')e.t='thought'});persist();render()}}else if(S.entries.length)persist()}catch(e){}}
@@ -299,8 +330,8 @@ function render(){
  $('#gd').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
  fillBd($('#bd'),$('#bd').value,'Board');
  if(T==='browse')rBrowse();hydrateAttachmentViews();observeBrowseVideos()}
-async function exportArchive(){const msg=$('#backup-msg');msg.textContent='Gathering entries and local media…';try{const localFiles={},externalAssets=[];for(const e of S.entries){const ref=String(e.p||'');if(ref.startsWith('local:')){const id=ref.slice(6);if(localFiles[id])continue;const db=await localFilesDb(),blob=await new Promise((resolve,reject)=>{const req=db.transaction('files').objectStore('files').get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});if(blob)localFiles[id]=await toDataUrl(blob)}else if(ref&&!ref.startsWith('data:')&&!ref.startsWith('blob:')&&!ref.startsWith('https:'))externalAssets.push({entry:e.id,ref})}const keys=['yir-appearance','yir-profile','yir-hand-draft','yir-custom-hand-font','yir-custom-hand-enabled'],preferences={};keys.forEach(k=>{const value=localStorage.getItem(k);if(value!==null)preferences[k]=value});const archive={format:'keep-it-archive',version:1,exportedAt:new Date().toISOString(),data:S,localFiles,preferences,externalAssets};const blob=new Blob([JSON.stringify(archive)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='keep-it-archive-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent=externalAssets.length?'Archive downloaded with local media. '+externalAssets.length+' hosted attachment(s) still depend on the original app.':'Archive downloaded with locally stored media and preferences.'}catch(e){msg.textContent='Couldn’t export the archive. '+(e&&e.message?e.message:'Try again.')}}
-async function importArchive(file){const msg=$('#backup-msg');try{const archive=JSON.parse(await file.text()),data=archive.data||archive;if(!data||!Array.isArray(data.entries))throw new Error('This file doesn’t contain a Keep It archive.');if(!confirm('Importing replaces the archive currently saved in this browser. Continue?'))return;const files=archive.localFiles||{};Object.keys(localFileURLCache).forEach(k=>{URL.revokeObjectURL(localFileURLCache[k]);delete localFileURLCache[k]});for(const[id,dataUrl]of Object.entries(files)){const response=await fetch(dataUrl),blob=await response.blob();await saveLocalFile(id,blob)}S=Object.assign(base(),data);S.entries.forEach(e=>{if(e.t==='learned')e.t='thought'});localStorage.setItem('yir2',JSON.stringify(S));Object.entries(archive.preferences||{}).forEach(([k,v])=>localStorage.setItem(k,v));initAppearance();restoreHandwriting();render();msg.textContent='Archive imported, including '+Object.keys(files).length+' local media file(s).'}catch(e){msg.textContent='Couldn’t import that archive. '+(e&&e.message?e.message:'Check the file and try again.')}}
+async function exportArchive(){const msg=$('#backup-msg');msg.textContent='Gathering entries and local media…';try{const localFiles={},externalAssets=[];for(const e of S.entries){const ref=String(e.p||'');if(ref.startsWith('local:')){const id=ref.slice(6);if(localFiles[id])continue;const db=await localFilesDb(),blob=await new Promise((resolve,reject)=>{const req=db.transaction('files').objectStore('files').get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});if(blob)localFiles[id]=await toDataUrl(blob)}else if(ref&&!ref.startsWith('data:')&&!ref.startsWith('blob:')&&!ref.startsWith('https:'))externalAssets.push({entry:e.id,ref})}const keys=['yir-appearance','yir-profile','yir-hand-draft','yir-custom-hand-font','yir-custom-hand-enabled'],preferences={};keys.forEach(k=>{const value=localStorage.getItem(k);if(value!==null)preferences[k]=value});const archive={format:'yearbook-archive',version:1,exportedAt:new Date().toISOString(),data:S,localFiles,preferences,externalAssets};const blob=new Blob([JSON.stringify(archive)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='yearbook-archive-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent=externalAssets.length?'Archive downloaded with local media. '+externalAssets.length+' hosted attachment(s) still depend on the original app.':'Archive downloaded with locally stored media and preferences.'}catch(e){msg.textContent='Couldn’t export the archive. '+(e&&e.message?e.message:'Try again.')}}
+async function importArchive(file){const msg=$('#backup-msg');try{const archive=JSON.parse(await file.text()),data=archive.data||archive;if(!data||!Array.isArray(data.entries))throw new Error('This file doesn’t contain a Yearbook archive.');if(!confirm('Importing replaces the archive currently saved in this browser. Continue?'))return;const files=archive.localFiles||{};Object.keys(localFileURLCache).forEach(k=>{URL.revokeObjectURL(localFileURLCache[k]);delete localFileURLCache[k]});for(const[id,dataUrl]of Object.entries(files)){const response=await fetch(dataUrl),blob=await response.blob();await saveLocalFile(id,blob)}S=Object.assign(base(),data);S.entries.forEach(e=>{if(e.t==='learned')e.t='thought'});localStorage.setItem('yir2',JSON.stringify(S));Object.entries(archive.preferences||{}).forEach(([k,v])=>localStorage.setItem(k,v));initAppearance();restoreHandwriting();render();msg.textContent='Archive imported, including '+Object.keys(files).length+' local media file(s).'}catch(e){msg.textContent='Couldn’t import that archive. '+(e&&e.message?e.message:'Check the file and try again.')}}
 $('#backup').onclick=exportArchive;$('#restore-backup').onclick=()=>$('#backup-file').click();$('#backup-file').onchange=e=>{const file=e.target.files&&e.target.files[0];if(file)importArchive(file);e.target.value=''}
 let ActiveBoard=null,BrowseMenuOpen=false;
 function toggleBrowseMenu(force){BrowseMenuOpen=force!==undefined?force:!BrowseMenuOpen;$('#browse-menu').hidden=!BrowseMenuOpen;$('#browse-pill').setAttribute('aria-expanded',String(BrowseMenuOpen))}
@@ -891,7 +922,7 @@ async function generateYearbook(){
   const ink=dark?'#f2f2f2':'#111111',mute=dark?'#a1a1a1':'#777777',tickCol=dark?'rgba(255,255,255,':'rgba(17,17,17,';
   ctx.fillStyle=bg;ctx.fillRect(0,0,rawW,H);
   const year=$('#yearbook-year').value,board=$('#yearbook-board').value;
-  ctx.fillStyle=mute;ctx.font='400 13px -apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif';
+  ctx.fillStyle=mute;ctx.font='300 12.5px "DM Mono","Apple SD Gothic Neo","Noto Sans KR",monospace';
   ctx.fillText(board?year+' · '+board:year,sidePad,34);
   let x=sidePad;
   const monthStarts=new Map();
@@ -903,13 +934,13 @@ async function generateYearbook(){
     let cy=y;
     if(it.im&&it.imgW&&it.imgH){ctx.drawImage(it.im,x,cy,it.imgW,it.imgH);cy+=it.imgH+8}
     if(it.titleLines.length){
-     ctx.fillStyle=ink;ctx.font=it.isText?'400 15px -apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif':'500 14px -apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif';
+     ctx.fillStyle=ink;ctx.font=it.isText?'300 14.5px "DM Mono","Apple SD Gothic Neo","Noto Sans KR",monospace':'400 13.5px "DM Mono","Apple SD Gothic Neo","Noto Sans KR",monospace';
      const lh=it.isText?21:18;
      for(const l of it.titleLines){ctx.fillText(l,x,cy+13);cy+=lh}
     }
     if(it.stars){ctx.fillStyle=ink;ctx.font='400 12px -apple-system,"Helvetica Neue",sans-serif';ctx.fillText(it.stars,x,cy+13);cy+=17}
     if(it.noteLines.length){
-     cy+=4;ctx.fillStyle=it.isText?ink:mute;ctx.font='400 13px -apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif';
+     cy+=4;ctx.fillStyle=it.isText?ink:mute;ctx.font='300 12.5px "DM Mono","Apple SD Gothic Neo","Noto Sans KR",monospace';
      for(const l of it.noteLines){ctx.fillText(l,x,cy+12);cy+=18}
     }
     y+=it.hgt+cardGap;
@@ -923,7 +954,7 @@ async function generateYearbook(){
   for(const [ym,mx] of monthStarts.entries()){
    const short=new Date(ym+'-01T12:00:00').toLocaleDateString(undefined,{month:'short'});
    ctx.fillStyle=tickCol+'0.55)';ctx.fillRect(mx,rulerY-16,1.5,16);
-   ctx.fillStyle=mute;ctx.font='400 11px -apple-system,"Apple SD Gothic Neo","Helvetica Neue",sans-serif';
+   ctx.fillStyle=mute;ctx.font='300 10.5px "DM Mono","Apple SD Gothic Neo","Noto Sans KR",monospace';
    ctx.fillText(short,mx+6,rulerY-7);
   }
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
@@ -960,6 +991,167 @@ function downloadYearbook(){
 $('#yearbook-download').onclick=downloadYearbook;
 
 $('#dt').value=today();load();initAppearance();restoreHandwriting();render();cloud().then(()=>backfillMediaImages());
+
+function setAuthMessage(text){const el=$('#auth-msg');if(el)el.textContent=text||'';const se=$('#auth-sheet-msg');if(se&&$('#auth-sheet').classList.contains('open'))se.textContent=text||''}
+function setAuthBusy(busy){AuthBusy=!!busy;['#auth-apple-btn','#auth-google-btn','#auth-email-open','#auth-email-submit','#auth-signout-btn'].forEach(sel=>{const el=$(sel);if(el)el.disabled=AuthBusy})}
+function renderAuthUI(){
+ const so=$('#auth-signed-out'),si=$('#auth-signed-in'),ab=$('#auth-apple-btn');
+ if(!so||!si)return;
+ if(ab)ab.hidden=!NativeAuth.appleAvailable;
+ if(NativeAuth.signedIn&&NativeAuth.user){
+  so.hidden=true;si.hidden=false;
+  const u=NativeAuth.user;
+  $('#auth-user-name').textContent=u.name||u.email||'Signed in';
+  const prov=u.provider==='apple'?'Apple':u.provider==='google'?'Google':'Email';
+  $('#auth-user-sub').textContent=(u.email?u.email+' · ':'')+'Signed in with '+prov;
+ }else{
+  so.hidden=false;si.hidden=true;
+ }
+}
+function setAuthMode(mode){
+ AuthMode=mode;
+ ['signin','signup','magic'].forEach(m=>{const tab=$('#auth-tab-'+m);if(tab)tab.classList.toggle('on',m===mode)});
+ const pw=$('#auth-password-input'),sub=$('#auth-email-submit');
+ if(pw){pw.hidden=mode==='magic';pw.autocomplete=mode==='signup'?'new-password':'current-password'}
+ if(sub)sub.textContent=mode==='signup'?'Create account':mode==='magic'?'Send link':'Sign in';
+ $('#auth-sheet-msg').textContent='';
+}
+function openEmailAuthSheet(){setAuthMode('signin');$('#auth-sheet').classList.add('open');setTimeout(()=>$('#auth-email-input').focus(),80)}
+function closeEmailAuthSheet(){$('#auth-sheet').classList.remove('open')}
+$('#auth-apple-btn').onclick=()=>{if(AuthBusy||!window.ReactNativeWebView)return;setAuthBusy(true);setAuthMessage('Continuing with Apple…');window.ReactNativeWebView.postMessage(JSON.stringify({type:'auth:apple'}))};
+$('#auth-google-btn').onclick=()=>{if(AuthBusy||!window.ReactNativeWebView)return;setAuthBusy(true);setAuthMessage('Opening Google sign-in…');window.ReactNativeWebView.postMessage(JSON.stringify({type:'auth:google'}))};
+$('#auth-email-open').onclick=openEmailAuthSheet;
+$('#auth-sheet-close').onclick=closeEmailAuthSheet;
+$('#auth-sheet').addEventListener('click',ev=>{if(ev.target.id==='auth-sheet')closeEmailAuthSheet()});
+$('#auth-tab-signin').onclick=()=>setAuthMode('signin');
+$('#auth-tab-signup').onclick=()=>setAuthMode('signup');
+$('#auth-tab-magic').onclick=()=>setAuthMode('magic');
+$('#auth-email-submit').onclick=()=>{
+ if(AuthBusy||!window.ReactNativeWebView)return;
+ const email=($('#auth-email-input').value||'').trim(),password=$('#auth-password-input').value||'';
+ setAuthBusy(true);
+ $('#auth-sheet-msg').textContent=AuthMode==='magic'?'Sending sign-in link…':AuthMode==='signup'?'Creating account…':'Signing in…';
+ window.ReactNativeWebView.postMessage(JSON.stringify({type:'auth:email',email,password,mode:AuthMode}));
+};
+$('#auth-signout-btn').onclick=()=>{if(AuthBusy||!window.ReactNativeWebView)return;setAuthBusy(true);window.ReactNativeWebView.postMessage(JSON.stringify({type:'auth:signout'}))};
+$('#sync-now-btn').onclick=()=>{if(!NativeAuth.signedIn)return;localStorage.setItem('yir-sync-dirty','1');triggerNativeSyncPull()};
+
+async function uploadMissingLocalMedia(mediaIds){
+ if(!Array.isArray(mediaIds)||!mediaIds.length||!window.ReactNativeWebView)return;
+ try{
+  const db=await localFilesDb();
+  for(let i=0;i<mediaIds.length;i++){
+   const mediaId=mediaIds[i];
+   const blob=await new Promise(resolve=>{const req=db.transaction('files').objectStore('files').get(mediaId);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null)});
+   if(!blob)continue;
+   const dataUrl=await toDataUrl(blob),sep=dataUrl.indexOf(',');
+   if(sep<0)continue;
+   window.ReactNativeWebView.postMessage(JSON.stringify({type:'sync:uploadMedia',mediaId,mimeType:blob.type||'application/octet-stream',base64:dataUrl.slice(sep+1),remaining:mediaIds.length-1-i}));
+  }
+ }catch(e){}
+}
+
+async function ensureMissingLocalMediaDownloaded(){
+ if(!NativeAuth.signedIn||!window.ReactNativeWebView)return;
+ try{
+  const db=await localFilesDb(),missing=[];
+  for(const entry of S.entries){
+   const ref=String(entry&&entry.p||'');
+   if(!ref.startsWith('local:'))continue;
+   const mediaId=ref.slice(6);
+   if(!mediaId||missing.includes(mediaId))continue;
+   const exists=await new Promise(resolve=>{const req=db.transaction('files').objectStore('files').get(mediaId);req.onsuccess=()=>resolve(!!req.result);req.onerror=()=>resolve(false)});
+   if(!exists)missing.push(mediaId);
+  }
+  if(missing.length)window.ReactNativeWebView.postMessage(JSON.stringify({type:'sync:downloadMedia',mediaIds:missing}));
+ }catch(e){}
+}
+
+async function handleRemoteArchive(msg){
+ const userId=msg.userId,remote=msg.archive;
+ const lastUid=localStorage.getItem('yir-sync-uid'),dirty=localStorage.getItem('yir-sync-dirty')==='1';
+ const normalize=list=>(Array.isArray(list)?list:[]).map(e=>e&&e.t==='learned'?Object.assign({},e,{t:'thought'}):e).filter(Boolean);
+ if(!remote){
+  localStorage.setItem('yir-sync-uid',userId);
+  localStorage.setItem('yir-sync-dirty','0');
+  if(S.entries.length||S.boards.length||Object.keys(S.refl||{}).length)triggerNativeSyncPush();
+  else $('#sync-status-text').textContent='Cloud backup ready.';
+  return;
+ }
+ const rEntries=normalize(remote.entries),rBoards=Array.isArray(remote.boards)?remote.boards:[],rRefl=remote.refl&&typeof remote.refl==='object'?remote.refl:{};
+ applySyncPrefs(remote.prefs);
+ if(lastUid!==userId||dirty){
+  const byId=new Map();
+  rEntries.forEach(e=>{if(e&&e.id)byId.set(e.id,e)});
+  normalize(S.entries).forEach(e=>{if(e&&e.id&&(!byId.has(e.id)||dirty))byId.set(e.id,e)});
+  S=Object.assign(base(),{entries:Array.from(byId.values()),boards:Array.from(new Set([...rBoards,...(S.boards||[])])),refl:Object.assign({},rRefl,S.refl||{})});
+  localStorage.setItem('yir-sync-uid',userId);
+  localStorage.setItem('yir-sync-dirty','0');
+  persist(true);
+  render();
+  await ensureMissingLocalMediaDownloaded();
+  triggerNativeSyncPush();
+ }else{
+  S=Object.assign(base(),{entries:rEntries,boards:rBoards,refl:rRefl});
+  persist(true);
+  render();
+  await ensureMissingLocalMediaDownloaded();
+  $('#sync-status-text').textContent='Synced just now.';
+ }
+}
+
+window.__nativeBridge=async function(msg){
+ if(!msg||!msg.type)return;
+ if(msg.type==='authState'){
+  NativeAuth={signedIn:!!msg.signedIn,user:msg.user||null,appleAvailable:msg.appleAvailable!==false};
+  renderAuthUI();
+  if(NativeAuth.signedIn&&NativeAuth.user&&PulledUid!==NativeAuth.user.id){
+   PulledUid=NativeAuth.user.id;
+   triggerNativeSyncPull();
+  }else if(!NativeAuth.signedIn){
+   PulledUid=null;
+  }
+  return;
+ }
+ if(msg.type==='authResult'){
+  setAuthBusy(false);
+  if(msg.ok){
+   if(!msg.canceled){
+    if(msg.pendingConfirmation){$('#auth-sheet-msg').textContent=msg.message||'';setAuthMessage(msg.message||'')}
+    else{closeEmailAuthSheet();setAuthMessage(msg.message||'');if(msg.message)savedCue(msg.message)}
+   }else setAuthMessage('');
+  }else{
+   setAuthMessage(msg.message||'Could not sign in.');
+  }
+  return;
+ }
+ if(msg.type==='sync:status'){
+  const el=$('#sync-status-text');
+  if(el)el.textContent=msg.message||(msg.state==='synced'?'Synced':'');
+  if(msg.state==='synced')localStorage.setItem('yir-sync-dirty','0');
+  return;
+ }
+ if(msg.type==='sync:remoteArchive'){
+  await handleRemoteArchive(msg);
+  return;
+ }
+ if(msg.type==='sync:needMedia'){
+  await uploadMissingLocalMedia(msg.mediaIds);
+  return;
+ }
+ if(msg.type==='sync:mediaFile'&&msg.mediaId&&msg.base64){
+  try{
+   const buf=base64Buffer(msg.base64),blob=new Blob([buf],{type:msg.mimeType||'application/octet-stream'});
+   await saveLocalFile(msg.mediaId,blob);
+   if(localFileURLCache[msg.mediaId]){URL.revokeObjectURL(localFileURLCache[msg.mediaId]);delete localFileURLCache[msg.mediaId]}
+   document.querySelectorAll('[data-local-file="'+msg.mediaId+'"]').forEach(el=>delete el.dataset.ready);
+   hydrateAttachmentViews();
+  }catch(e){}
+ }
+};
+
+if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:'auth:ready'}))}
+else{renderAuthUI()}
 // Photo input remains available; uploads use the host asset service when present and a compressed local image otherwise.
 
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
