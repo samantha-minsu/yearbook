@@ -6,6 +6,7 @@ import * as Sharing from 'expo-sharing';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
+import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import {
   completeAuthFromUrl,
   isAppleAuthAvailable,
@@ -16,6 +17,7 @@ import {
 import {
   ArchivePayload,
   collectLocalMediaIds,
+  deleteAccountCloudData,
   downloadUserMedia,
   fetchRemoteArchive,
   friendlySyncError,
@@ -27,12 +29,22 @@ import {
 import { supabase } from './supabaseClient';
 
 const prototypeHtml: string = require('./outputs/Remember This Year.html');
-const prototypeBaseUrl = 'https://keep-it-yearbook.local/';
+const prototypeOrigin = 'https://keep-it-yearbook.local';
+const prototypeBaseUrl = `${prototypeOrigin}/`;
 const nativeArchiveKey = 'yir2';
 const nativeMigrationKey = 'keep-it-native-migration-v1';
 
+function isTrustedAppOrigin(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl) return false;
+  if (rawUrl === prototypeOrigin) return true;
+  if (!rawUrl.startsWith(prototypeOrigin)) return false;
+  const nextChar = rawUrl[prototypeOrigin.length];
+  return nextChar === '/' || nextChar === '?' || nextChar === '#';
+}
+
 const nativeDownloads = `
 (function () {
+  if (window.location.origin !== '${prototypeOrigin}') return;
   document.addEventListener('click', function (event) {
     var anchor = event.target && event.target.closest ? event.target.closest('a[download]') : null;
     if (!anchor || !anchor.href || !anchor.href.startsWith('blob:')) return;
@@ -152,13 +164,14 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    let authEventReceived = false;
     isAppleAuthAvailable().then((available) => {
       appleAvailableRef.current = available;
       if (active) pushAuthState(sessionRef.current);
     });
 
     supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
+      if (!active || authEventReceived) return;
       sessionRef.current = data.session;
       pushAuthState(data.session);
     });
@@ -166,6 +179,7 @@ export default function App() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      authEventReceived = true;
       sessionRef.current = nextSession;
       if (!nextSession) {
         uploadedMediaCacheRef.current = null;
@@ -216,6 +230,7 @@ export default function App() {
   }, []);
 
   const handleMessage = async (event: WebViewMessageEvent) => {
+    if (!isTrustedAppOrigin(event.nativeEvent.url)) return;
     let message: BridgeMessage;
     try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
     if (message.type === 'haptic') {
@@ -300,6 +315,29 @@ export default function App() {
       return;
     }
 
+    if (message.type === 'auth:deleteAccount') {
+      try {
+        await uploadQueueRef.current.catch(() => {});
+        await deleteAccountCloudData();
+        uploadedMediaCacheRef.current = null;
+        sessionRef.current = null;
+        pushAuthState(null);
+        sendToWebView({
+          type: 'authResult',
+          ok: true,
+          deletedAccount: true,
+          message: 'Account and cloud backup deleted.',
+        });
+      } catch (err) {
+        sendToWebView({
+          type: 'authResult',
+          ok: false,
+          message: err instanceof Error ? err.message : 'Could not delete account. Try again.',
+        });
+      }
+      return;
+    }
+
     if (message.type === 'sync:push') {
       const userId = sessionRef.current?.user?.id;
       if (!userId || !message.data) return;
@@ -353,13 +391,17 @@ export default function App() {
           uploadBatchFailedRef.current += 1;
           sendToWebView({ type: 'sync:status', state: 'error', message: friendlySyncError(err) });
         } finally {
-          if (remaining <= 0 && uploadBatchFailedRef.current === 0) {
-            sendToWebView({
-              type: 'sync:status',
-              state: 'synced',
-              at: new Date().toISOString(),
-              message: 'All entries and media backed up.',
-            });
+          if (remaining <= 0) {
+            const failed = uploadBatchFailedRef.current;
+            uploadBatchFailedRef.current = 0;
+            if (failed === 0) {
+              sendToWebView({
+                type: 'sync:status',
+                state: 'synced',
+                at: new Date().toISOString(),
+                message: 'All entries and media backed up.',
+              });
+            }
           }
         }
       });
@@ -383,6 +425,7 @@ export default function App() {
       const userId = sessionRef.current?.user?.id;
       const ids = Array.isArray(message.mediaIds) ? message.mediaIds : [];
       if (!userId || ids.length === 0) return;
+      let failed = 0;
       for (const mediaId of ids) {
         try {
           const file = await downloadUserMedia(userId, mediaId);
@@ -393,15 +436,23 @@ export default function App() {
             base64: file.base64,
           });
         } catch {
-          // Leave missing individual cloud files non-fatal so local entries keep rendering.
+          failed += 1;
         }
       }
-      sendToWebView({
-        type: 'sync:status',
-        state: 'synced',
-        at: new Date().toISOString(),
-        message: 'Cloud media synced.',
-      });
+      sendToWebView(
+        failed > 0
+          ? {
+              type: 'sync:status',
+              state: 'error',
+              message: `${failed} cloud media file(s) could not be downloaded.`,
+            }
+          : {
+              type: 'sync:status',
+              state: 'synced',
+              at: new Date().toISOString(),
+              message: 'Cloud media synced.',
+            }
+      );
       return;
     }
     if (message.type !== 'download' || !message.base64 || sharing) return;
@@ -427,6 +478,15 @@ export default function App() {
 
   const source = useMemo(() => html ? { html, baseUrl: prototypeBaseUrl } : undefined, [html]);
 
+  const handleShouldStartLoad = useCallback((request: ShouldStartLoadRequest) => {
+    const url = String(request.url || '');
+    if (url === 'about:blank' || isTrustedAppOrigin(url)) return true;
+    if (url.startsWith('https://') && (request.isTopFrame ?? true) && request.navigationType === 'click') {
+      Linking.openURL(url).catch(() => {});
+    }
+    return false;
+  }, []);
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle="dark-content" />
@@ -435,7 +495,8 @@ export default function App() {
           ref={webViewRef}
           key={webViewKey}
           source={source}
-          originWhitelist={['https://*', 'http://*', 'about:blank']}
+          originWhitelist={[prototypeOrigin]}
+          onShouldStartLoadWithRequest={handleShouldStartLoad}
           javaScriptEnabled
           domStorageEnabled
           sharedCookiesEnabled
@@ -451,6 +512,8 @@ export default function App() {
           allowsInlineMediaPlayback
           mediaPlaybackRequiresUserAction={false}
           setSupportMultipleWindows={false}
+          hideKeyboardAccessoryView
+          keyboardDisplayRequiresUserAction={false}
         />
       ) : (
         <View style={styles.loading}>

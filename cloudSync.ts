@@ -65,13 +65,25 @@ export function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+const SAFE_MEDIA_ID_RE = /^[A-Za-z0-9._-]{1,80}$/;
+
+function sanitizeMediaId(rawId: string): string {
+  const id = String(rawId || '').trim();
+  if (!SAFE_MEDIA_ID_RE.test(id) || id === '.' || id === '..' || id.includes('..')) {
+    throw new Error(`Invalid media identifier: ${id}`);
+  }
+  return id;
+}
+
 export function collectLocalMediaIds(entries: Array<Record<string, unknown>>): string[] {
   const ids = new Set<string>();
   for (const entry of entries) {
     const ref = typeof entry?.p === 'string' ? entry.p : '';
     if (ref.startsWith('local:')) {
-      const mediaId = ref.slice(6).trim();
-      if (mediaId) ids.add(mediaId);
+      const raw = ref.slice(6).trim();
+      if (SAFE_MEDIA_ID_RE.test(raw) && raw !== '.' && raw !== '..' && !raw.includes('..')) {
+        ids.add(raw);
+      }
     }
   }
   return Array.from(ids);
@@ -151,8 +163,9 @@ export async function uploadUserMedia(
   mimeType: string,
   base64: string
 ) {
+  const safeId = sanitizeMediaId(mediaId);
   const bytes = base64ToUint8Array(base64);
-  const path = `${userId}/${mediaId}`;
+  const path = `${userId}/${safeId}`;
   const { error } = await supabase.storage.from('media').upload(path, bytes, {
     contentType: mimeType || 'application/octet-stream',
     upsert: true,
@@ -161,7 +174,8 @@ export async function uploadUserMedia(
 }
 
 export async function downloadUserMedia(userId: string, mediaId: string) {
-  const path = `${userId}/${mediaId}`;
+  const safeId = sanitizeMediaId(mediaId);
+  const path = `${userId}/${safeId}`;
   const { data, error } = await supabase.storage.from('media').download(path);
   if (error) throw error;
   const buffer = await data.arrayBuffer();
@@ -169,4 +183,23 @@ export async function downloadUserMedia(userId: string, mediaId: string) {
     mimeType: data.type || 'application/octet-stream',
     base64: arrayBufferToBase64(buffer),
   };
+}
+
+export async function deleteAccountCloudData(): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('delete-account', {
+    method: 'POST',
+  });
+  if (error) {
+    let message = error.message || 'Could not delete account.';
+    const ctx = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
+    if (ctx && typeof ctx.json === 'function') {
+      const payload = await ctx.json().catch(() => null);
+      if (payload?.error) message = payload.error;
+    }
+    throw new Error(message);
+  }
+  if (data && typeof data === 'object' && 'error' in data && (data as { error?: unknown }).error) {
+    throw new Error(String((data as { error?: unknown }).error));
+  }
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
 }
